@@ -30,6 +30,12 @@ Set `PORT` to change the port. Data (accounts, follows, global chat) is stored i
 
 ## Going live
 
+**Hosting.** Talkn needs a server that stays running and accepts WebSockets. Serverless hosts such as Vercel or Netlify only serve the pages, so login, rooms, chat and calls all fail there. Use an always-on Node host instead. For Render, this repo includes `render.yaml`:
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/growlimomiraj/talkn-app)
+
+On Render's free plan the service sleeps when idle (the first visit then takes about a minute) and its disk is wiped on each deploy, which resets accounts and global chat. A paid plan with a persistent disk mounted at the app's `data` folder (or `DATA_DIR` pointing at the disk) keeps them.
+
 - **HTTPS is required.** Browsers only allow the microphone on `https://` (or `localhost`). Put the app behind a TLS proxy that also forwards WebSockets.
 - **Add a TURN server.** Out of the box only public STUN servers are used, which connects most people but not those behind strict firewalls or some mobile networks. Set `ICE_SERVERS` in `.env` to a JSON list, for example:
 

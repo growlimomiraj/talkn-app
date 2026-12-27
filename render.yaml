@@ -1,0 +1,15 @@
+# Render blueprint: runs Talkn as one always-on Node web service.
+# (The app needs a long-running server with WebSockets, which serverless hosts cannot provide.)
+services:
+  - type: web
+    name: talkn
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: SESSION_SECRET
+        generateValue: true
