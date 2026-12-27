@@ -1,3 +1,13 @@
+---
+title: Talkn
+emoji: 🎙
+colorFrom: red
+colorTo: yellow
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Talkn
 
 Live voice rooms for language practice. People open a room, others join muted, listen, and speak when ready.
