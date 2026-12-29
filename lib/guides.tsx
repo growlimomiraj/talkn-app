@@ -501,62 +501,126 @@ export const GUIDES: Guide[] = [
     slug: "ielts-speaking-practice",
     title: "IELTS Speaking Practice Online Free: Format, Questions, Plan",
     heading: "IELTS speaking practice you can do for free",
-    description: "The three parts of the IELTS Speaking test, how it is scored, practice questions for each part, and how to run a mock test with a partner.",
+    description: "Practice questions for all three parts of IELTS Speaking, a Part 2 answer with the notes behind it, a 7-day plan and a checklist for your recordings.",
     updated: "2026-12-29",
     related: ["english-conversation-topics", "english-speaking-partner", "improve-english-speaking-skills"],
     body: (
       <>
-        <p>The IELTS Speaking test is a conversation of 11 to 14 minutes with an examiner. It is the same for Academic and General Training. You cannot learn the answers in advance, but you can get used to the shape of the test, and that removes a lot of stress.</p>
+        <p>You can prepare for IELTS Speaking without paying anyone. Answer practice questions out loud, record yourself, and do a timed mock test with a partner. This page gives you the questions, example answers and a 7-day plan.</p>
         <h2>The three parts</h2>
+        <p>The test is a conversation of 11 to 14 minutes with an examiner. It is the same for Academic and General Training.</p>
         <table>
           <thead><tr><th>Part</th><th>Time</th><th>What happens</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>4 to 5 minutes</td><td>Questions about you: home, family, work, study, interests</td></tr>
-            <tr><td>2</td><td>3 to 4 minutes</td><td>A card with a topic. One minute to prepare, then you speak for one to two minutes</td></tr>
+            <tr><td>2</td><td>3 to 4 minutes</td><td>A card with a topic. One minute to prepare, then you speak for one to two minutes. The examiner may ask a short question or two at the end</td></tr>
             <tr><td>3</td><td>4 to 5 minutes</td><td>A deeper discussion connected to the Part 2 topic</td></tr>
           </tbody>
         </table>
+        <p>The examiner is a real person. You meet face to face or <Out href="https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-format/speaking">by video call</Out>, depending on where and how you take the test, and the test is recorded.</p>
         <h2>How it is scored</h2>
-        <p>Four things count equally: fluency and coherence, vocabulary (called lexical resource), the range and accuracy of your grammar, and pronunciation. Your opinions are not scored, and neither is having a British or American accent. Check the <Out href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking">official format page</Out> before your test, because details can change.</p>
-        <h2>Practice questions</h2>
-        <p>We wrote these for practice. They are not real test questions.</p>
+        <p>Four things <Out href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail">count equally</Out>: fluency and coherence, vocabulary (called lexical resource), the range and accuracy of your grammar, and pronunciation. Your opinions are not scored, and you do not need a British or American accent. Check the <Out href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking">official format page</Out> before your test.</p>
+        <h2>Practice questions and example answers</h2>
+        <p>We wrote these for practice. Real cards use everyday topics like these, but do not expect the same ones.</p>
         <h3>Part 1</h3>
-        <ul>
+        <ol>
           <li>Do you live in a house or an apartment? What do you like about it?</li>
           <li>How often do you cook?</li>
           <li>What kind of weather do you prefer?</li>
           <li>Did you enjoy school as a child?</li>
-        </ul>
+          <li>Is there a park near your home?</li>
+          <li>Do you prefer calls or text messages?</li>
+          <li>What do you do on your way to work or school?</li>
+          <li>When did you last buy new clothes?</li>
+        </ol>
         <p>Aim for two or three sentences: the answer, a reason and a small example.</p>
+        <ul>
+          <li><b>Too short:</b> “How often do you cook?” “Sometimes.”</li>
+          <li><b>Better:</b> “Most evenings, actually. I share an apartment with two friends, and I’m the only one who can cook. It’s usually something quick, like lentils and rice.”</li>
+        </ul>
         <h3>Part 2</h3>
-        <blockquote>Describe a skill you learned outside school. You should say what it was, how you learned it, how long it took, and explain why it was important to you.</blockquote>
-        <blockquote>Describe a place where you go to relax. You should say where it is, how often you go, what you do there, and explain why it helps you relax.</blockquote>
-        <p>In your minute of preparation, write key words and not sentences. Four words are enough for two minutes.</p>
+        <ul>
+          <li><b>A skill:</b> Describe something practical that another person taught you. You should say what it was, how they taught you, how long it took, and explain why it was important to you.</li>
+          <li><b>A place:</b> Describe a spot in your town where you like to spend an hour on your own. You should say where it is, how you found it, what you do there, and explain why you like being there alone.</li>
+          <li><b>A meal:</b> Describe a meal you remember well. You should say when it was, who was there, what you ate, and explain why you still remember it.</li>
+          <li><b>A problem:</b> Describe a small problem at home that you managed to solve. You should say what the problem was, how you noticed it, what you tried, and explain how you felt when it was solved.</li>
+          <li><b>Advice:</b> Describe some good advice you received. You should say who gave it to you, why you needed it, what you did, and explain why it was good advice.</li>
+        </ul>
+        <p>In your minute of preparation, write key words and not sentences. Here is the skill card.</p>
+        <p><b>The notes:</b> fix bikes / uncle’s shop, tire story / 2 months, brakes / not afraid to try</p>
+        <blockquote>
+          <p>I’d like to talk about fixing bikes. I learned how when I was about fifteen, and it wasn’t really planned. My uncle has a small repair shop, and one summer his assistant left, so he asked me to help.</p>
+          <p>At first I just cleaned parts and handed him tools. He didn’t explain much. He just said, “Watch my hands.” So I watched, and after a week or so he gave me an old bike and told me to change the tire on my own. It took me nearly an hour, and then I found out I’d put it on backward. He thought that was very funny.</p>
+          <p>It was about two months before I could do the basic jobs without asking him. Brakes were the hardest part, because if you get them wrong, somebody can get hurt.</p>
+          <p>Why was it important to me? Well, partly it’s practical. I ride to college every day, and I haven’t paid for a repair in years. But the bigger reason is that it changed how I feel about problems. Before that summer, if something broke, I waited for an adult. Now I think, OK, let me open it up and take a look. Last year I even fixed our washing machine. Well, my brother helped a bit. So the skill was fixing bikes, but what I really learned was not to be afraid to try.</p>
+        </blockquote>
+        <p>Read it aloud with a timer. At about 120 words a minute it takes a little under two minutes. Notice what it does:</p>
+        <ul>
+          <li><b>It follows the card.</b> Each note answers one point on the card, in the same order.</li>
+          <li><b>It tells one small story.</b> The tire story takes about twenty seconds and needs only easy words.</li>
+          <li><b>It mixes tenses for a reason:</b> “I watched” for the story, “I’d put it on backward” for something earlier, “I haven’t paid for a repair in years” for the time up to now.</li>
+          <li><b>It corrects itself and moves on:</b> “Well, my brother helped a bit.”</li>
+        </ul>
+        <p>Do not learn it by heart. Write four notes of your own for the same card.</p>
         <h3>Part 3</h3>
+        <p><b>After the skill card:</b></p>
         <ul>
           <li>Why do some adults stop learning new things?</li>
           <li>Is practical knowledge valued enough in your country?</li>
           <li>How might the way people learn change in the future?</li>
         </ul>
-        <p>Give an opinion, a reason, an example, and then another side: “On the other hand…”</p>
+        <p><b>After the place card:</b></p>
+        <ul>
+          <li>Do people in cities have enough places to relax?</li>
+          <li>Why do some people find it hard to do nothing?</li>
+          <li>Will people have more free time in the future, or less?</li>
+        </ul>
+        <p>Give an opinion, a reason, an example, and then another side. For the first question:</p>
+        <blockquote>I think it’s mostly about time. Once people have a job and children, learning feels like a luxury. For example, my mother always wanted to learn to drive, but for years something else came first. On the other hand, some people have plenty of time and still avoid it, probably because nobody enjoys being a beginner again.</blockquote>
+        <h2>If you do not understand a question</h2>
+        <p>Ask. IDP, one of the organizations that run IELTS, says <Out href="https://ielts.idp.com/prepare/article-how-to-answer-all-questions-in-ielts-speaking">you can ask the examiner to repeat a question</Out>. “Sorry, could you say that again, please?” is enough. Do it when you need it, not every time.</p>
+        <h2>A 7-day plan</h2>
+        <p>One week will not change your level of English. It gets you used to the timing and shows you what to work on.</p>
+        <table>
+          <thead><tr><th>Day</th><th>What to do</th><th>Minutes</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Record a first test alone: all eight Part 1 questions, the place card and its Part 3 questions. Do not listen yet</td><td>15</td></tr>
+            <tr><td>2</td><td>Part 1: answer ten questions from our topic list, two or three sentences each. Then do them again with new examples</td><td>10</td></tr>
+            <tr><td>3</td><td>Part 2: the meal card three times, with one minute for notes before the first try only</td><td>10</td></tr>
+            <tr><td>4</td><td>Part 2: the skill card and the problem card, once each, recorded. Listen to one of them</td><td>10</td></tr>
+            <tr><td>5</td><td>Part 3: the three questions after the skill card. Then answer them again with a different opinion or example</td><td>10</td></tr>
+            <tr><td>6</td><td>A full mock test with a partner: eight new questions from the topic list for Part 1, then the advice card. No partner? Record it alone</td><td>30</td></tr>
+            <tr><td>7</td><td>Listen to day 1 and day 6 with the checklist below. Choose one thing to work on next week</td><td>30</td></tr>
+          </tbody>
+        </table>
+        <p>For days 2 and 6, use the beginner questions in <To slug="english-conversation-topics">100 English conversation questions</To>. If you have more than a week, repeat the plan with other cards. IELTS publishes <Out href="https://ielts.org/cdn/ielts-downloadable-assets/ielts-sample-tests/ielts-speaking-sample-tasks-2023.pdf">official sample tasks</Out> (PDF).</p>
         <h2>Run a mock test with a partner</h2>
         <ol>
-          <li>One person is the examiner and only reads the questions and watches the clock.</li>
+          <li>One person is the examiner, who only asks questions and watches the clock. Record it on a phone, but only if everyone in the room agrees.</li>
+          <li>Keep each part to its real length. If answers run out early, the examiner asks “Why?” or “Can you give an example?” until the time is up.</li>
+          <li>For Part 3, the examiner makes up questions about the card. These beginnings fit most topics: “Why do some people…?”, “Is it better to…?” and “How might this change…?”</li>
           <li>Do all three parts without stopping for corrections.</li>
-          <li>Record it, if you both agree.</li>
-          <li>Listen back and give one comment for each of the four criteria.</li>
-          <li>Change roles. You learn a lot from being the examiner.</li>
+          <li>Change roles.</li>
         </ol>
-        <p>A partner cannot give you a reliable band score. Use the mock test to get used to the time and the pressure.</p>
+        <p>A partner cannot give you a reliable band score.</p>
+        <h2>A checklist for your recording</h2>
+        <table>
+          <thead><tr><th>What is scored</th><th>Ask yourself</th></tr></thead>
+          <tbody>
+            <tr><td>Fluency and coherence</td><td>How long did I speak in Part 2? How many times did I stop and start a sentence again?</td></tr>
+            <tr><td>Vocabulary</td><td>Which word did I use too often? When a word was missing, did I explain it another way?</td></tr>
+            <tr><td>Grammar</td><td>Did I join ideas with “because”, “if” and “which”, or were all my sentences short? Which mistake did I make more than once?</td></tr>
+            <tr><td>Pronunciation</td><td>Play 30 seconds for a friend. Which words did they not catch?</td></tr>
+          </tbody>
+        </table>
+        <p>Then compare what you heard with the <Out href="https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-speaking-band-descriptors.pdf">official band descriptors</Out> (PDF).</p>
         <h2>Habits that cost marks</h2>
         <ul>
           <li><b>Memorized answers.</b> Examiners recognize them, and they rarely fit the question.</li>
-          <li><b>Answers of one word</b> in Part 1.</li>
           <li><b>Rare words used wrongly.</b> A simple word in the right place is better.</li>
-          <li><b>Stopping at each mistake.</b> Correct yourself quickly and continue.</li>
         </ul>
         <h2>Find someone to practice with</h2>
-        <p>Create a <Rooms>DunyaTalk room</Rooms> called “IELTS Part 2 practice”, set two to four seats, and take turns. No partner yet? Read <To slug="english-speaking-partner">how to find an English speaking partner</To>.</p>
+        <p>Create a <Rooms>DunyaTalk room</Rooms> called “IELTS Part 2 practice”, set two to four seats, and take turns. No partner yet? Read <To slug="english-speaking-partner">how to find an English speaking partner</To>, or start with <To slug="practice-english-speaking-alone">exercises you can do alone</To>.</p>
         <p className="meta">DunyaTalk is not connected to IELTS or its owners.</p>
       </>
     ),
