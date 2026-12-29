@@ -166,6 +166,21 @@ try {
   check('mass sign-up is stopped', accounts === 20, accounts)
   check('odd request bodies are handled', (await fetch(`${base}/api/auth/login`, { method: 'POST', body: 'null' })).status === 401)
 
+  // Search engines: one address per page, private pages stay out.
+  const text = async (p, o) => (await fetch(base + p, o)).text()
+  const map = [...(await text('/sitemap.xml')).matchAll(/<loc>https:\/\/dunyatalk\.com([^<]*)<\/loc>/g)].map((m) => m[1] || '/')
+  const pages = await Promise.all(map.map(async (p) => ({ p, html: await text(p) })))
+  const part = (h, re) => h.match(re)?.[1]
+  const titles = pages.map(({ html }) => part(html, /<title>([^<]*)</))
+  check('sitemap pages are open, with their own title and address', map.length > 15 && new Set(titles).size === map.length && pages.every(({ p, html }) => part(html, /rel="canonical" href="([^"]*)"/) === 'https://dunyatalk.com' + (p === '/' ? '' : p) && !html.includes('noindex') && html.split('<h1').length === 2), titles)
+  const links = [...new Set(pages.flatMap(({ html }) => [...html.matchAll(/href="(\/[a-z][^"#.]*)"/g)].map((m) => m[1])))].filter((p) => !p.startsWith('/_next'))
+  const broken = (await Promise.all(links.map(async (p) => [p, (await fetch(base + p)).status]))).filter(([, s]) => s !== 200)
+  check('no broken links on them', links.length > 15 && !broken.length, broken)
+  const hidden = await Promise.all(['/people', '/chat', '/messages', '/notifications', '/admin', '/reset', '/u/x', '/rooms/x'].map((p) => text(p)))
+  check('people, chats and rooms stay out of search', hidden.every((h) => /name="robots" content="noindex/.test(h) && !h.includes('rel="canonical"')))
+  check('robots.txt points to the sitemap', (await text('/robots.txt')).includes('Sitemap: https://dunyatalk.com/sitemap.xml'))
+  check('unknown guides are not found', (await fetch(base + '/guides/nope')).status === 404)
+
   // Hostile input: refused, and the server keeps running for everyone else.
   const page = (await fetch(base + '/rooms')).headers
   check('pages carry the security headers', page.get('x-frame-options') === 'DENY' && page.get('content-security-policy')?.includes("frame-ancestors 'none'") && page.get('strict-transport-security') && page.get('x-content-type-options') === 'nosniff' && !page.get('x-powered-by'), Object.fromEntries(page))

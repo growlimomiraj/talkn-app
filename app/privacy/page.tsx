@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { AnalyticsChoice } from "@/lib/analytics";
 import { DocPage } from "@/lib/legal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Privacy policy – DunyaTalk", description: "What DunyaTalk stores about you, why, and how to delete it." };
+export const metadata = pageMeta({ title: "Privacy Policy | DunyaTalk", description: "What DunyaTalk stores about you, why, and how to delete it.", path: "/privacy" });
 
 export default function PrivacyPage() {
   return (
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
       <p>You can edit your profile at any time. To get a copy of your data, correct it, object to how we use it, or ask anything else, <Link className="link" href="/contact">contact us</Link>. Depending on where you live, you may also complain to your data protection authority.</p>
 
       <h2>Age</h2>
-      <p>DunyaTalk is for people aged 18 and over. If you think someone younger is using it, report them or contact us.</p>
+      <p>DunyaTalk is for people aged 13 and over. If you think someone younger is using it, report them or contact us, and we will delete the account.</p>
 
       <h2>Changes</h2>
       <p>If this policy changes, we update this page and the date at the top.</p>

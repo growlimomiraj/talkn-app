@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, Icon, Modal, useApp } from "./app";
 
-const REASONS = ["Harassment or bullying", "Hate speech", "Sexual content", "Someone under 18", "Spam or scam", "Something else"];
+const REASONS = ["Harassment or bullying", "Hate speech", "Sexual content", "Someone under 13", "Spam or scam", "Something else"];
 
 /** A report button with its dialog. `context` tells moderators where it happened. */
 export function ReportButton({ person, context, compact }: { person: { id: string; name: string }; context: string; compact?: boolean }) {

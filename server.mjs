@@ -195,7 +195,7 @@ async function sendMail(to, subject, text) {
 const tokenHash = (t) => crypto.createHash('sha256').update(String(t)).digest('hex')
 
 // ---------- moderation ----------
-const REPORT_REASONS = ['Harassment or bullying', 'Hate speech', 'Sexual content', 'Someone under 18', 'Spam or scam', 'Something else']
+const REPORT_REASONS = ['Harassment or bullying', 'Hate speech', 'Sexual content', 'Someone under 13', 'Spam or scam', 'Something else']
 const BANNED = 'This account was removed for breaking the rules. Contact us if you think that is a mistake.'
 function ban(u) {
   db.prepare('UPDATE users SET banned = ? WHERE id = ?').run(Date.now(), u.id)
@@ -340,7 +340,7 @@ function scheduleEmptyCheck(room) {
 
 // ---------- HTTP API ----------
 function send(res, status, body, headers = {}) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers })
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...headers })
   res.end(JSON.stringify(body))
 }
 function readJson(req) {
@@ -723,6 +723,9 @@ const server = createServer((req, res) => {
       console.error(err)
       if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' })
     })
+  } else if (/\.onrender\.com$/.test(req.headers.host || '')) {
+    // The host's own address would be a second copy of the site in search results.
+    res.writeHead(301, { Location: SITE_URL + url.pathname + url.search }).end()
   } else handle(req, res)
 })
 server.on('upgrade', (req, socket, head) => {

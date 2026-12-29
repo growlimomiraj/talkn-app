@@ -338,6 +338,20 @@ details p { margin-top: 10px; }
 .doc h2 { font-size: 22px; margin-top: 22px; scroll-margin-top: 20px; }
 .doc ul { display: grid; gap: 8px; padding-left: 20px; list-style: disc; }
 .doc .form { margin-top: 10px; }
+.doc ol { display: grid; gap: 8px; padding-left: 28px; list-style: decimal; }
+.doc h3 { font-size: 18px; margin-top: 10px; }
+.doc > p a, .doc > ul a, .doc > ol a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.doc table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; }
+.doc th, .doc td { padding: 10px 14px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.doc blockquote, .doc .talk { display: grid; gap: 8px; margin: 0; padding: 16px 20px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }
+.doc .guide-list { gap: 26px; padding: 0; list-style: none; }
+.guide-list h2 { margin: 0 0 6px; }
+.guide-list p { color: var(--muted); }
+.guide-next { display: grid; gap: 10px; justify-items: start; margin-top: 28px; padding: 24px; border-radius: var(--radius); background: var(--accent-soft); }
+.guide-next h2 { margin: 0; }
+.guide-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 36px; }
+.guide-links a { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 17px; }
+.guide-links a:hover { color: var(--accent); }
 .reset { text-align: left; justify-items: stretch; }
 .reset h1, .reset .link { text-align: center; }
 .consent { position: fixed; left: 16px; bottom: 16px; z-index: 45; width: min(400px, calc(100vw - 32px)); display: grid; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 44px -18px rgb(14 20 48 / 0.5); font-size: 14px; }

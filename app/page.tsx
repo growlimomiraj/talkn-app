@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar, Icon, Logo, useApp } from "@/lib/app";
 import { LegalLinks } from "@/lib/legal";
 import { RoomCard, useLiveRooms } from "@/lib/rooms";
+import { SITE } from "@/lib/seo";
 
 const STEPS = [
   ["Choose a room", "Each room shows its language, level, topic and who is inside before you step in."],
@@ -19,13 +20,28 @@ const FEATURES = [
   ["Free to use", "Opening and joining rooms costs nothing. Start as a guest in a few seconds."],
 ];
 const FAQ = [
-  ["What is DunyaTalk?", "DunyaTalk is a place to practise speaking a language out loud with real people, in small live voice rooms."],
+  ["What is DunyaTalk?", "DunyaTalk is a place to practice speaking a language out loud with real people, in small live voice rooms."],
   ["Do I need an account?", "No. Pick a display name and you are in. Create an account later to keep your name, followers and messages."],
   ["How do private messages work?", "Follow a person. Once they follow you back, a private conversation opens for the two of you under Messages."],
   ["Do I have to speak?", "No. You join muted and can simply listen. Speak when you feel ready."],
   ["Can I start my own room?", "Yes. Choose a name, language, level and number of seats, then invite friends or share the link."],
   ["What do I need?", "A modern browser and a microphone. Headphones help avoid echo."],
 ];
+const GUIDES = [
+  ["practice-english-speaking-online-free", "Practice English speaking online for free"],
+  ["scared-to-speak-english", "What to do when you are scared to speak"],
+  ["english-conversation-topics", "100 conversation questions by level"],
+  ["practice-english-speaking-alone", "How to practice alone at home"],
+  ["english-small-talk", "Small talk: questions and answers"],
+  ["ielts-speaking-practice", "IELTS speaking practice"],
+];
+const ABOUT = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "DunyaTalk", url: SITE },
+    { "@type": "WebSite", name: "DunyaTalk", url: SITE, inLanguage: "en", publisher: { "@id": `${SITE}/#org` } },
+  ],
+};
 // The sample room in the hero: an illustration of what a room looks like.
 const SAMPLE = [
   { id: "amina", name: "Amina", from: "Lahore", speaks: true },
@@ -41,19 +57,21 @@ export default function Home() {
   const { me, requireLogin } = useApp();
   return (
     <div className="landing">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT) }} />
       <header className="top">
         <Logo />
         <nav>
           <Link href="/rooms">Rooms</Link>
           <Link href="/people">People</Link>
           <Link href="/chat">Lounge</Link>
+          <Link href="/guides">Guides</Link>
           {me ? <Link className="btn small" href={`/u/${me.id}`}>{me.name}</Link> : <button className="btn small" onClick={() => requireLogin()}>Log in</button>}
         </nav>
       </header>
 
       <section className="hero">
         <div className="hero-copy">
-          <h1>Practise speaking with the whole world.</h1>
+          <h1>Practice speaking with the whole world.</h1>
           <p className="lead">DunyaTalk is free live voice rooms for language learners. Step in muted, listen for a while, and talk when you are ready.</p>
           <div className="row wrap">
             <Link href="/rooms" className="btn primary big">Find a room</Link>
@@ -103,6 +121,14 @@ export default function Home() {
             <div key={t}><dt>{t}</dt><dd>{d}</dd></div>
           ))}
         </dl>
+      </section>
+
+      <section className="band">
+        <h2>Guides to speaking English</h2>
+        <ul className="guide-links">
+          {GUIDES.map(([slug, label]) => <li key={slug}><Link href={`/guides/${slug}`}>{label}</Link></li>)}
+        </ul>
+        <div><Link href="/guides" className="btn">See all guides</Link></div>
       </section>
 
       <section className="band narrow">

@@ -46,7 +46,7 @@ Set `PORT` to change the port. Data (accounts, follows, global chat) is stored i
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/growlimomiraj/talkn-app)
 
-On Render's free plan the service sleeps when idle (the first visit then takes about a minute) and its disk is wiped on each deploy, which resets accounts and global chat. A paid plan with a persistent disk mounted at the app's `data` folder (or `DATA_DIR` pointing at the disk) keeps them.
+The service runs on Render's $7/month plan (`0.5c-512mb`), so it does not sleep. The disk is still wiped on each deploy: accounts and messages are kept in Turso (`TURSO_URL`, `TURSO_TOKEN`).
 
 - **HTTPS is required.** Browsers only allow the microphone on `https://` (or `localhost`). Put the app behind a TLS proxy that also forwards WebSockets.
 - **Add a TURN server.** Out of the box only public STUN servers are used, which connects most people but not those behind strict firewalls or some mobile networks. Set `ICE_SERVERS` in `.env` to a JSON list, for example:

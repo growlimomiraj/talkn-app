@@ -285,7 +285,7 @@ function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone:
         {tab === "login" && canReset && <button type="button" className="link" onClick={() => setForgot(true)}>Forgot your password?</button>}
         {tab === "guest" && <p className="hint">No email needed. Sign up later to keep your name, followers and messages on other devices.</p>}
         <p className="hint">
-          By continuing you confirm you are 18 or older and agree to the <Link className="link" href="/terms" target="_blank">terms</Link> and <Link className="link" href="/privacy" target="_blank">privacy policy</Link>.
+          By continuing you confirm you are 13 or older and agree to the <Link className="link" href="/terms" target="_blank">terms</Link> and <Link className="link" href="/privacy" target="_blank">privacy policy</Link>.
         </p>
       </form>
     </Modal>

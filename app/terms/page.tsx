@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { DocPage } from "@/lib/legal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Terms of use – DunyaTalk", description: "The rules for using DunyaTalk." };
+export const metadata = pageMeta({ title: "Terms of Use | DunyaTalk", description: "The rules for using DunyaTalk: who can join, how to behave in rooms, and what happens when someone breaks the rules.", path: "/terms" });
 
 export default function TermsPage() {
   return (
@@ -10,7 +10,7 @@ export default function TermsPage() {
       <p>By using DunyaTalk you agree to these terms. If you do not agree, please do not use it.</p>
 
       <h2>Who can use it</h2>
-      <p>You must be 18 or older. Keep your password to yourself: you are responsible for what happens on your account.</p>
+      <p>You must be 13 or older, or older still if the law where you live asks for it. If you are under 18, a parent or guardian must agree to you using DunyaTalk. Keep your password to yourself: you are responsible for what happens on your account.</p>
 
       <h2>House rules</h2>
       <p>You will be talking with strangers from many countries. Do not:</p>
