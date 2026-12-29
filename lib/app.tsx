@@ -50,7 +50,9 @@ function refreshSocket() {
 export function track(event: string, params: Record<string, string | number | boolean> = {}) {
   if (typeof window === "undefined") return;
   const w = window as unknown as { dataLayer?: object[] };
-  (w.dataLayer ||= []).push({ event, ...params });
+  // Tag Manager remembers values between pushes, so clear the ones this event doesn't set.
+  const cleared = { method: undefined, language: undefined, level: undefined, people: undefined };
+  (w.dataLayer ||= []).push({ event, ...cleared, ...params });
 }
 
 // ---------- icons ----------
