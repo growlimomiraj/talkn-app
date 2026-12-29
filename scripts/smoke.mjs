@@ -7,7 +7,8 @@ const check = (name, ok, extra = '') => {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra ? '  ' + extra : ''}`)
   if (!ok) failed++
 }
-const once = (s, ev, ms = 3000) =>
+const WAIT = Number(process.env.SMOKE_WAIT) || 3000
+const once = (s, ev, ms = WAIT) =>
   new Promise((res, rej) => {
     const t = setTimeout(() => rej(new Error(`timeout waiting for ${ev}`)), ms)
     s.once(ev, (d) => (clearTimeout(t), res(d)))

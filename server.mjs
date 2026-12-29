@@ -18,9 +18,20 @@ const dev = process.env.NODE_ENV !== 'production'
 // ---------- storage ----------
 const dataDir = process.env.DATA_DIR || path.join(__dirname, 'data')
 fs.mkdirSync(dataDir, { recursive: true })
-const db = new DatabaseSync(path.join(dataDir, 'talkn.db'))
+// With TURSO_URL set, the data lives in a hosted database and survives restarts:
+// a local copy is filled from it at boot, reads use the copy, writes go to both.
+// Without it (local development) everything is one SQLite file in the data folder.
+let db
+if (process.env.TURSO_URL) {
+  const { default: Database } = await import('libsql')
+  db = new Database(path.join(dataDir, 'replica.db'), { syncUrl: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN || '' })
+  db.sync()
+  console.log('> Using the hosted database')
+} else {
+  db = new DatabaseSync(path.join(dataDir, 'talkn.db'))
+  db.exec('PRAGMA journal_mode = WAL;')
+}
 db.exec(`
-  PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, pass TEXT,
     country TEXT DEFAULT '', bio TEXT DEFAULT '', created INTEGER NOT NULL
@@ -156,11 +167,20 @@ function notify(userId, type, actor, data = {}) {
   const note = { id: uid(), type, actor: publicUser(actor), data, at: Date.now(), read: false }
   db.prepare('INSERT INTO notifications (id, user_id, type, actor, data, created) VALUES (?, ?, ?, ?, ?, ?)')
     .run(note.id, userId, type, actor.id, JSON.stringify(data), note.at)
-  // Keep the list short.
-  db.prepare(`DELETE FROM notifications WHERE user_id = ? AND id NOT IN
-              (SELECT id FROM notifications WHERE user_id = ? ORDER BY created DESC LIMIT 100)`).run(userId, userId)
+  // Keep the list short. Checked on a read first, because writes are the slow part.
+  if (db.prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ?').get(userId).n > 120) {
+    db.prepare(`DELETE FROM notifications WHERE user_id = ? AND id NOT IN
+                (SELECT id FROM notifications WHERE user_id = ? ORDER BY created DESC LIMIT 100)`).run(userId, userId)
+  }
   toUser(userId, 'notify', note)
   pushInbox(userId)
+}
+/** Mark everything `from` sent to `me` as read. Returns true if anything changed. */
+const qUnreadFrom = db.prepare('SELECT 1 AS x FROM dms WHERE recipient = ? AND sender = ? AND read = 0 LIMIT 1')
+function markRead(me, from) {
+  if (!qUnreadFrom.get(me, from)) return false
+  db.prepare('UPDATE dms SET read = 1 WHERE recipient = ? AND sender = ? AND read = 0').run(me, from)
+  return true
 }
 const dmRow = (r) => ({ id: r.id, from: r.sender, to: r.recipient, text: r.text, at: r.created, read: !!r.read })
 
@@ -394,7 +414,7 @@ async function api(req, res, url) {
   }
   if (p === '/api/notifications/read' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Log in first.' })
-    db.prepare('UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0').run(me.id)
+    if (qUnreadNote.get(me.id).n) db.prepare('UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0').run(me.id)
     pushInbox(me.id)
     return send(res, 200, inboxCounts(me.id))
   }
@@ -419,7 +439,7 @@ async function api(req, res, url) {
     const u = qUser.get(match[1])
     if (!u || u.id === me.id) return send(res, 404, { error: 'User not found.' })
     const messages = db.prepare('SELECT * FROM dms WHERE pair = ? ORDER BY created DESC LIMIT 200').all(pairOf(me.id, u.id)).reverse().map(dmRow)
-    if (db.prepare('UPDATE dms SET read = 1 WHERE recipient = ? AND sender = ? AND read = 0').run(me.id, u.id).changes) {
+    if (markRead(me.id, u.id)) {
       pushInbox(me.id)
       toUser(u.id, 'dm:read', { by: me.id })
     }
@@ -676,7 +696,7 @@ io.on('connection', (socket) => {
   socket.on('dm:read', ({ from } = {}) => {
     const me = socket.data.user
     if (!me || !from) return
-    if (db.prepare('UPDATE dms SET read = 1 WHERE recipient = ? AND sender = ? AND read = 0').run(me.id, String(from)).changes) {
+    if (markRead(me.id, String(from))) {
       pushInbox(me.id)
       toUser(String(from), 'dm:read', { by: me.id })
     }
