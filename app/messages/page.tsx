@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api, Avatar, getSocket, Icon, Shell, timeAgo, timeOf, track, useApp, type DirectMessage, type Person, type Profile, type User } from "@/lib/app";
+import { ReportButton } from "@/lib/report";
 
 type Conversation = { peer: Person; last: DirectMessage | null; unread: number; canMessage: boolean };
 
@@ -193,6 +194,7 @@ function Thread({ peerId, me, onBack }: { peerId: string; me: User; onBack: () =
           </span>
         </Link>
         {peer.room && <Link href={`/rooms/${peer.room.slug}`} className="btn small">Join room</Link>}
+        <ReportButton person={peer} context="In private messages" />
       </header>
 
       <div className="thread-log" ref={log}>

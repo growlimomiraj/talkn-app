@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, Avatar, getSocket, Icon, LANGUAGES, LEVELS, Modal, track, useApp, type Room } from "./app";
+import { api, Avatar, getSocket, Icon, LANGUAGES, LEVELS, MAX_SEATS, Modal, track, useApp, type Room } from "./app";
 
 /** Live list of rooms, kept current over the socket. */
 export function useLiveRooms() {
@@ -108,7 +108,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
           </label>
           <label>
             Seats
-            <input type="number" min={2} max={25} value={form.max} onChange={(e) => set("max", Number(e.target.value))} />
+            <input type="number" min={2} max={MAX_SEATS} value={form.max} onChange={(e) => set("max", Number(e.target.value))} />
           </label>
         </div>
         {error && <p className="error" role="alert">{error}</p>}

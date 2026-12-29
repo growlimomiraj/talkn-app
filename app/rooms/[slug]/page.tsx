@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, Modal, PersonRow, track, useApp, type Message, type Participant, type Person, type Profile, type Room } from "@/lib/app";
+import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, MAX_SEATS, Modal, PersonRow, track, useApp, type Message, type Participant, type Person, type Profile, type Room } from "@/lib/app";
 import { ChatPanel } from "@/lib/chat";
+import { ReportButton } from "@/lib/report";
 import { Voice } from "@/lib/voice";
 
 const REACTIONS = ["👍", "😂", "❤️", "👏", "🔥", "😮"];
@@ -329,6 +330,7 @@ export default function RoomPage() {
           typing={typing}
           meId={meId}
           canDelete={isHost}
+          where="Room chat"
           onSend={(text) => getSocket().emit("room:chat", { text })}
           onTyping={() => getSocket().emit("room:typing")}
           onDelete={(id) => getSocket().emit("host:delete-message", { id })}
@@ -341,6 +343,7 @@ export default function RoomPage() {
           isHost={isHost}
           isSelf={selected.id === meId}
           isOwner={selected.id === room.ownerId}
+          roomName={room.name}
           onClose={() => setSelected(null)}
         />
       )}
@@ -350,7 +353,7 @@ export default function RoomPage() {
   );
 }
 
-function PersonModal({ person, isHost, isSelf, isOwner, onClose }: { person: Participant; isHost: boolean; isSelf: boolean; isOwner: boolean; onClose: () => void }) {
+function PersonModal({ person, isHost, isSelf, isOwner, roomName, onClose }: { person: Participant; isHost: boolean; isSelf: boolean; isOwner: boolean; roomName: string; onClose: () => void }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   useEffect(() => {
     api<{ profile: Profile }>(`/api/users/${person.id}`).then((d) => setProfile(d.profile)).catch(() => {});
@@ -381,6 +384,7 @@ function PersonModal({ person, isHost, isSelf, isOwner, onClose }: { person: Par
             {!isOwner && <button className="btn danger" onClick={() => act("host:kick")}>Remove from room</button>}
           </>
         )}
+        {!isSelf && <ReportButton person={person} context={`In the room "${roomName}"`} />}
       </div>
     </Modal>
   );
@@ -408,7 +412,7 @@ function SettingsModal({ room, onClose }: { room: Room; onClose: () => void }) {
           <label>Level
             <select value={form.level} onChange={(e) => set("level", e.target.value)}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select>
           </label>
-          <label>Seats<input type="number" min={2} max={25} value={form.max} onChange={(e) => set("max", Number(e.target.value))} /></label>
+          <label>Seats<input type="number" min={2} max={MAX_SEATS} value={form.max} onChange={(e) => set("max", Number(e.target.value))} /></label>
         </div>
         <label className="check">
           <input type="checkbox" checked={form.locked} onChange={(e) => set("locked", e.target.checked)} />

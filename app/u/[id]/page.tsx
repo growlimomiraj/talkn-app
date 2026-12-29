@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api, Avatar, FollowButton, Icon, LANGUAGES, Modal, PersonRow, Shell, timeAgo, useApp, type Person, type Profile, type User } from "@/lib/app";
+import { ReportButton } from "@/lib/report";
 
 type Form = { name: string; country: string; bio: string; native: string; learning: string };
 
 export default function ProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const { me, setMe, toast } = useApp();
+  const { me, setMe, signedIn, toast } = useApp();
+  const [deleting, setDeleting] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [error, setError] = useState("");
   const [form, setForm] = useState<Form | null>(null);
@@ -49,6 +51,16 @@ export default function ProfilePage() {
       })
       .catch((e) => toast((e as Error).message));
 
+  const ban = () => {
+    if (!profile.banned && !window.confirm(`Ban ${profile.name}? They are signed out now and their lounge messages are deleted.`)) return;
+    api<{ profile: Profile }>(`/api/admin/users/${id}/ban`, { method: "POST" })
+      .then((d) => {
+        setProfile(d.profile);
+        toast(d.profile.banned ? `${d.profile.name} is banned.` : `${d.profile.name} can use DunyaTalk again.`);
+      })
+      .catch((e) => toast((e as Error).message));
+  };
+
   const status = profile.room ? null : profile.online ? "Online now" : profile.lastSeen ? (timeAgo(profile.lastSeen) === "now" ? "Last seen just now" : `Last seen ${timeAgo(profile.lastSeen)} ago`) : null;
 
   return (
@@ -83,7 +95,10 @@ export default function ProfilePage() {
 
           <div className="row wrap">
             {mine ? (
-              <button className="btn" onClick={() => setForm({ name: profile.name, country: profile.country, bio: profile.bio, native: profile.native, learning: profile.learning })}>Edit profile</button>
+              <>
+                <button className="btn" onClick={() => setForm({ name: profile.name, country: profile.country, bio: profile.bio, native: profile.native, learning: profile.learning })}>Edit profile</button>
+                <button className="btn ghost danger" onClick={() => setDeleting(true)}>Delete account</button>
+              </>
             ) : profile.blocked ? (
               <button className="btn" onClick={block}>Unblock</button>
             ) : (
@@ -93,6 +108,8 @@ export default function ProfilePage() {
                 {me && <button className="btn ghost danger" onClick={block}>Block</button>}
               </>
             )}
+            {!mine && <ReportButton person={profile} context="From their profile" />}
+            {!mine && me?.admin && <button className="btn danger" onClick={ban}>{profile.banned ? "Lift ban" : "Ban from DunyaTalk"}</button>}
           </div>
           {!mine && !profile.blocked && !friends && (
             <p className="hint">
@@ -131,8 +148,41 @@ export default function ProfilePage() {
           </form>
         </Modal>
       )}
+      {deleting && me && <DeleteModal me={me} onClose={() => setDeleting(false)} onGone={() => signedIn(null)} />}
       {listing?.of === profile.id && <PeopleModal id={profile.id} kind={listing.kind} onClose={() => setListing(null)} />}
     </Shell>
+  );
+}
+
+function DeleteModal({ me, onClose, onGone }: { me: User; onClose: () => void; onGone: () => void }) {
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await api("/api/me", { method: "DELETE", body: { password } });
+      onGone();
+      router.push("/");
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal title="Delete your account?" onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        <p>This removes your profile, followers and messages for good, including your side and theirs of every private conversation. It cannot be undone.</p>
+        {!me.guest && <label>Your password<input type="password" autoComplete="current-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} required /></label>}
+        {error && <p className="error" role="alert">{error}</p>}
+        <div className="row wrap">
+          <button type="button" className="btn" onClick={onClose}>Keep my account</button>
+          <button className="btn danger" disabled={busy}>Delete account</button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 

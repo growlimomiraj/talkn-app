@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Avatar, Icon, Logo, useApp } from "@/lib/app";
+import { LegalLinks } from "@/lib/legal";
 import { RoomCard, useLiveRooms } from "@/lib/rooms";
 
 const STEPS = [
@@ -120,6 +121,7 @@ export default function Home() {
 
       <footer className="foot">
         <Logo />
+        <LegalLinks />
         <p>© {new Date().getFullYear()} DunyaTalk</p>
       </footer>
     </div>

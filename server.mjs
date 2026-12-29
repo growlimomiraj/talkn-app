@@ -58,9 +58,15 @@ db.exec(`
     data TEXT DEFAULT '', created INTEGER NOT NULL, read INTEGER NOT NULL DEFAULT 0
   );
   CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created);
+  CREATE TABLE IF NOT EXISTS reports (
+    id TEXT PRIMARY KEY, reporter TEXT DEFAULT '', target TEXT DEFAULT '', reason TEXT NOT NULL,
+    details TEXT DEFAULT '', context TEXT DEFAULT '', created INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open'
+  );
+  CREATE TABLE IF NOT EXISTS ip_bans (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, until INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS password_resets (hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL);
 `)
 // Columns added after the first release.
-for (const col of ["native TEXT DEFAULT ''", "learning TEXT DEFAULT ''", 'last_seen INTEGER DEFAULT 0']) {
+for (const col of ["native TEXT DEFAULT ''", "learning TEXT DEFAULT ''", 'last_seen INTEGER DEFAULT 0', 'banned INTEGER DEFAULT 0', 'sv INTEGER DEFAULT 0']) {
   try {
     db.exec(`ALTER TABLE users ADD COLUMN ${col}`)
   } catch {}
@@ -91,6 +97,9 @@ function parseCookies(header = '') {
   }
   return out
 }
+// A session is the signed user id. After a password reset the user's session version (sv)
+// goes up and is added to it, which signs out every older session.
+const sessionOf = (u) => (u.sv ? `${u.id}~${u.sv}` : u.id)
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
   return `${salt}:${crypto.scryptSync(password, salt, 32).toString('hex')}`
 }
@@ -102,7 +111,7 @@ function checkPassword(password, stored) {
   return a.length === b.length && crypto.timingSafeEqual(a, b)
 }
 
-const USER_COLS = 'id, name, email, country, bio, native, learning, last_seen, created'
+const USER_COLS = 'id, name, email, country, bio, native, learning, last_seen, created, banned, sv'
 const qUser = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id = ?`)
 const qFollowers = db.prepare('SELECT COUNT(*) AS n FROM follows WHERE followee = ?')
 const qFollowing = db.prepare('SELECT COUNT(*) AS n FROM follows WHERE follower = ?')
@@ -136,8 +145,93 @@ function person(u, viewerId) {
   }
 }
 function userFromCookie(cookieHeader) {
-  const id = unsign(parseCookies(cookieHeader).tk)
-  return id ? qUser.get(id) || null : null
+  const session = unsign(parseCookies(cookieHeader).tk)
+  const u = session ? qUser.get(session.split('~')[0]) : null
+  return u && !u.banned && sessionOf(u) === session ? u : null
+}
+// Moderators, by user id (not email: sign-up does not prove who owns an address).
+const ADMIN_IDS = new Set((process.env.ADMIN_IDS || '').split(',').map((x) => x.trim()).filter(Boolean))
+const isAdmin = (id) => !!id && ADMIN_IDS.has(id)
+/** What a person sees about their own account. */
+const selfUser = (u) => ({ ...publicUser(u), email: u.email, admin: isAdmin(u.id) })
+
+// ---------- limits ----------
+// Render puts Cloudflare in front of the app, and Cloudflare sets this header itself.
+const ipOf = (headers, sock) => String(headers['cf-connecting-ip'] || headers['x-forwarded-for']?.split(',')[0] || sock?.remoteAddress || '').trim()
+const hashIp = (ip) => crypto.createHmac('sha256', SECRET).update(`ip:${ip}`).digest('base64url').slice(0, 22)
+const lastIp = new Map() // user id -> hashed address of their latest visit, kept in memory only
+const hits = new Map()
+const MIN = 60_000
+/** Count one attempt. Returns false once there were `limit` attempts within the window. */
+function hit(key, limit, windowMs) {
+  const now = Date.now()
+  const list = (hits.get(key)?.list || []).filter((t) => now - t < windowMs)
+  const ok = list.length < limit
+  if (ok) list.push(now)
+  hits.set(key, { list, until: now + windowMs })
+  return ok
+}
+const spent = (key, limit, windowMs) => (hits.get(key)?.list || []).filter((t) => Date.now() - t < windowMs).length >= limit
+setInterval(() => {
+  for (const [k, v] of hits) if (v.until < Date.now()) hits.delete(k)
+}, 5 * MIN).unref()
+
+// ---------- email (Resend) ----------
+const MAIL_KEY = process.env.RESEND_API_KEY || ''
+const MAIL_URL = process.env.MAIL_API_URL || 'https://api.resend.com/emails'
+const MAIL_FROM = process.env.MAIL_FROM || 'DunyaTalk <no-reply@dunyatalk.com>'
+const SITE_URL = (process.env.SITE_URL || (dev ? `http://localhost:${port}` : 'https://dunyatalk.com')).replace(/\/$/, '')
+async function sendMail(to, subject, text) {
+  const r = await fetch(MAIL_URL, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${MAIL_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: MAIL_FROM, to: [to], subject, text }),
+  })
+  if (!r.ok) throw new Error(`Email was not sent: ${r.status} ${(await r.text()).slice(0, 200)}`)
+}
+const tokenHash = (t) => crypto.createHash('sha256').update(String(t)).digest('hex')
+
+// ---------- moderation ----------
+const REPORT_REASONS = ['Harassment or bullying', 'Hate speech', 'Sexual content', 'Someone under 18', 'Spam or scam', 'Something else']
+const BANNED = 'This account was removed for breaking the rules. Contact us if you think that is a mistake.'
+function ban(u) {
+  db.prepare('UPDATE users SET banned = ? WHERE id = ?').run(Date.now(), u.id)
+  const hash = lastIp.get(u.id)
+  if (hash) db.prepare('INSERT OR REPLACE INTO ip_bans (hash, user_id, until) VALUES (?, ?, ?)').run(hash, u.id, Date.now() + 7 * 24 * 60 * MIN)
+  db.prepare('DELETE FROM global_messages WHERE user_id = ?').run(u.id)
+  io.to('global').emit('global:removed', { userId: u.id })
+  disconnectUser(u.id, BANNED)
+}
+function unban(u) {
+  db.prepare('UPDATE users SET banned = 0 WHERE id = ?').run(u.id)
+  db.prepare('DELETE FROM ip_bans WHERE user_id = ?').run(u.id)
+}
+function disconnectUser(id, reason) {
+  for (const s of [...io.sockets.sockets.values()]) {
+    if (s.data.user?.id !== id) continue
+    leaveRoom(s, reason)
+    s.emit('account:closed', { reason })
+    s.disconnect(true)
+  }
+}
+/** New accounts are refused for a while from an address whose user was just banned. */
+function newAccountProblem(ip) {
+  if (db.prepare('SELECT 1 AS x FROM ip_bans WHERE hash = ? AND until > ?').get(hashIp(ip), Date.now())) return 'New accounts are paused on this connection. Contact us if you think that is a mistake.'
+  if (!hit(`new:${ip}`, 20, 60 * MIN)) return 'Too many new accounts from this connection. Try again in an hour.'
+  return ''
+}
+function deleteAccount(u) {
+  disconnectUser(u.id, 'This account was deleted.')
+  const both = (sql) => db.prepare(sql).run(u.id, u.id)
+  both('DELETE FROM follows WHERE follower = ? OR followee = ?')
+  both('DELETE FROM blocks WHERE blocker = ? OR blocked = ?')
+  both('DELETE FROM dms WHERE sender = ? OR recipient = ?')
+  both('DELETE FROM notifications WHERE user_id = ? OR actor = ?')
+  both('DELETE FROM reports WHERE reporter = ? OR target = ?')
+  db.prepare('DELETE FROM global_messages WHERE user_id = ?').run(u.id)
+  db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(u.id)
+  db.prepare('DELETE FROM users WHERE id = ?').run(u.id)
+  io.to('global').emit('global:removed', { userId: u.id })
 }
 function profile(u, viewerId) {
   return {
@@ -151,6 +245,7 @@ function profile(u, viewerId) {
     online: isOnline(u.id),
     lastSeen: u.last_seen || 0,
     room: currentRoomOf(u.id),
+    ...(isAdmin(viewerId) ? { banned: !!u.banned } : {}),
   }
 }
 
@@ -191,6 +286,7 @@ const pick = (a) => a[crypto.randomInt(a.length)]
 const LEVELS = ['Any level', 'Beginner', 'Intermediate', 'Advanced']
 const rooms = new Map() // slug -> room
 const EMPTY_ROOM_TTL = 60_000
+const MAX_SEATS = 10 // everyone connects to everyone, which stops being comfortable beyond this
 
 function publicRoom(r) {
   return {
@@ -215,7 +311,7 @@ function createRoom(owner, body) {
     language: clean(body.language, 30) || 'English',
     level: LEVELS.includes(body.level) ? body.level : 'Any level',
     topic: clean(body.topic, 120),
-    max: Math.min(25, Math.max(2, parseInt(body.max, 10) || 10)),
+    max: Math.min(MAX_SEATS, Math.max(2, parseInt(body.max, 10) || MAX_SEATS)),
     ownerId: owner.id,
     createdAt: Date.now(),
     participants: new Map(),
@@ -253,7 +349,8 @@ function readJson(req) {
     })
     req.on('end', () => {
       try {
-        resolve(raw ? JSON.parse(raw) : {})
+        const v = raw ? JSON.parse(raw) : {}
+        resolve(v && typeof v === 'object' ? v : {})
       } catch {
         resolve({})
       }
@@ -262,7 +359,7 @@ function readJson(req) {
   })
 }
 const sessionCookie = (id) =>
-  `tk=${encodeURIComponent(sign(id))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 90}${dev ? '' : '; Secure'}`
+  `tk=${encodeURIComponent(sign(sessionOf(qUser.get(id))))}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 90}${dev ? '' : '; Secure'}`
 
 const iceServers = (() => {
   try {
@@ -275,57 +372,190 @@ async function api(req, res, url) {
   const p = url.pathname
   const m = req.method
   const me = userFromCookie(req.headers.cookie)
+  const ip = ipOf(req.headers, req.socket)
+  const body = m === 'GET' ? {} : await readJson(req)
+  const tooMany = (error) => send(res, 429, { error })
 
-  if (p === '/api/me' && m === 'GET') return send(res, 200, { user: me ? { ...publicUser(me), email: me.email } : null })
-  if (p === '/api/config' && m === 'GET') return send(res, 200, { iceServers, levels: LEVELS })
+  if (p === '/api/me' && m === 'GET') return send(res, 200, { user: me ? selfUser(me) : null })
+  if (p === '/api/config' && m === 'GET') return send(res, 200, { iceServers, levels: LEVELS, passwordReset: !!MAIL_KEY })
 
   if (p === '/api/auth/guest' && m === 'POST') {
-    const b = await readJson(req)
+    const b = body
     const name = clean(b.name, 24)
     if (name.length < 2) return send(res, 400, { error: 'Pick a name with at least 2 characters.' })
+    const problem = newAccountProblem(ip)
+    if (problem) return tooMany(problem)
     const id = uid()
     db.prepare('INSERT INTO users (id, name, created) VALUES (?, ?, ?)').run(id, name, Date.now())
-    return send(res, 200, { user: publicUser(qUser.get(id)) }, { 'Set-Cookie': sessionCookie(id) })
+    return send(res, 200, { user: selfUser(qUser.get(id)) }, { 'Set-Cookie': sessionCookie(id) })
   }
   if (p === '/api/auth/signup' && m === 'POST') {
-    const b = await readJson(req)
+    const b = body
     const name = clean(b.name, 24)
     const email = clean(b.email, 120).toLowerCase()
-    const password = String(b.password || '')
+    const password = String(b.password || '').slice(0, 200)
     if (name.length < 2) return send(res, 400, { error: 'Pick a name with at least 2 characters.' })
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address.' })
     if (password.length < 8) return send(res, 400, { error: 'Password must be at least 8 characters.' })
     if (db.prepare('SELECT 1 AS x FROM users WHERE email = ?').get(email))
       return send(res, 409, { error: 'An account with this email already exists. Log in instead.' })
+    const problem = newAccountProblem(ip)
+    if (problem) return tooMany(problem)
     // A guest who signs up keeps their identity.
     const id = me && !me.email ? me.id : uid()
     if (id === me?.id) db.prepare('UPDATE users SET name = ?, email = ?, pass = ? WHERE id = ?').run(name, email, hashPassword(password), id)
     else db.prepare('INSERT INTO users (id, name, email, pass, created) VALUES (?, ?, ?, ?, ?)').run(id, name, email, hashPassword(password), Date.now())
-    return send(res, 200, { user: publicUser(qUser.get(id)) }, { 'Set-Cookie': sessionCookie(id) })
+    return send(res, 200, { user: selfUser(qUser.get(id)) }, { 'Set-Cookie': sessionCookie(id) })
   }
   if (p === '/api/auth/login' && m === 'POST') {
-    const b = await readJson(req)
-    const row = db.prepare('SELECT id, pass FROM users WHERE email = ?').get(clean(b.email, 120).toLowerCase())
-    if (!row || !checkPassword(String(b.password || ''), row.pass)) return send(res, 401, { error: 'Wrong email or password.' })
-    return send(res, 200, { user: publicUser(qUser.get(row.id)) }, { 'Set-Cookie': sessionCookie(row.id) })
+    const b = body
+    const email = clean(b.email, 120).toLowerCase()
+    // Only wrong passwords count, so people sharing a connection do not lock each other out.
+    const keys = [[`login:${ip}:${email}`, 8], [`login:${ip}`, 40]]
+    if (keys.some(([k, n]) => spent(k, n, 15 * MIN))) return tooMany('Too many wrong passwords. Try again in 15 minutes.')
+    const row = db.prepare('SELECT id, pass, banned FROM users WHERE email = ?').get(email)
+    if (!row || !checkPassword(String(b.password || '').slice(0, 200), row.pass)) {
+      for (const [k, n] of keys) hit(k, n, 15 * MIN)
+      return send(res, 401, { error: 'Wrong email or password.' })
+    }
+    if (row.banned) return send(res, 403, { error: BANNED })
+    return send(res, 200, { user: selfUser(qUser.get(row.id)) }, { 'Set-Cookie': sessionCookie(row.id) })
+  }
+  if (p === '/api/auth/forgot' && m === 'POST') {
+    if (!MAIL_KEY) return send(res, 503, { error: 'Password reset by email is not available yet.' })
+    const email = clean(body.email, 120).toLowerCase()
+    if (!hit(`forgot:${ip}`, 6, 60 * MIN)) return tooMany('Too many requests. Try again in an hour.')
+    const row = db.prepare('SELECT id, name FROM users WHERE email = ? AND banned = 0').get(email)
+    if (row && hit(`forgot:${email}`, 3, 60 * MIN)) {
+      const token = crypto.randomBytes(32).toString('base64url')
+      db.prepare('DELETE FROM password_resets WHERE user_id = ? OR expires < ?').run(row.id, Date.now())
+      db.prepare('INSERT INTO password_resets (hash, user_id, expires) VALUES (?, ?, ?)').run(tokenHash(token), row.id, Date.now() + 60 * MIN)
+      // The token sits after the #, so it never reaches server logs or analytics.
+      sendMail(email, 'Reset your DunyaTalk password', `Hi ${row.name},\n\nOpen this link to choose a new password. It works once, for one hour:\n\n${SITE_URL}/reset#${token}\n\nIf you did not ask for this, ignore this email. Your password stays the same.\n\nDunyaTalk`)
+        .catch((err) => console.error(err.message))
+    }
+    return send(res, 200, { ok: true }) // the same answer whether or not the account exists
+  }
+  if (p === '/api/auth/reset' && m === 'POST') {
+    if (!hit(`reset:${ip}`, 20, 60 * MIN)) return tooMany('Too many attempts. Try again in an hour.')
+    const password = String(body.password || '').slice(0, 200)
+    if (password.length < 8) return send(res, 400, { error: 'Password must be at least 8 characters.' })
+    const hash = tokenHash(body.token)
+    const row = db.prepare('SELECT user_id FROM password_resets WHERE hash = ? AND expires > ?').get(hash, Date.now())
+    const u = row && qUser.get(row.user_id)
+    if (!u || u.banned) return send(res, 400, { error: 'This link has expired or was already used. Ask for a new one.' })
+    db.prepare('DELETE FROM password_resets WHERE user_id = ?').run(u.id)
+    db.prepare('UPDATE users SET pass = ?, sv = COALESCE(sv, 0) + 1 WHERE id = ?').run(hashPassword(password), u.id)
+    disconnectUser(u.id, 'Your password was changed. Log in again.')
+    return send(res, 200, { user: selfUser(qUser.get(u.id)) }, { 'Set-Cookie': sessionCookie(u.id) })
   }
   if (p === '/api/auth/logout' && m === 'POST')
     return send(res, 200, { ok: true }, { 'Set-Cookie': 'tk=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' })
 
   if (p === '/api/me' && m === 'PATCH') {
     if (!me) return send(res, 401, { error: 'Log in first.' })
-    const b = await readJson(req)
+    const b = body
     const name = clean(b.name, 24)
     if (name.length < 2) return send(res, 400, { error: 'Pick a name with at least 2 characters.' })
     db.prepare('UPDATE users SET name = ?, country = ?, bio = ?, native = ?, learning = ? WHERE id = ?')
       .run(name, clean(b.country, 40), clean(b.bio, 200), clean(b.native, 30), clean(b.learning, 30), me.id)
     return send(res, 200, { user: publicUser(qUser.get(me.id)) })
   }
+  if (p === '/api/me' && m === 'DELETE') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    if (me.email) {
+      if (spent(`delete:${me.id}`, 8, 15 * MIN)) return tooMany('Too many wrong passwords. Try again in 15 minutes.')
+      const { pass } = db.prepare('SELECT pass FROM users WHERE id = ?').get(me.id)
+      if (!checkPassword(String(body.password || '').slice(0, 200), pass)) {
+        hit(`delete:${me.id}`, 8, 15 * MIN)
+        return send(res, 403, { error: 'Wrong password.' })
+      }
+    }
+    deleteAccount(me)
+    return send(res, 200, { ok: true }, { 'Set-Cookie': 'tk=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' })
+  }
+
+  // Reports and messages to the team. Both land on the moderation page.
+  if (p === '/api/report' && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Log in to report someone.' })
+    const target = qUser.get(String(body.userId))
+    if (!target || target.id === me.id) return send(res, 400, { error: 'You cannot report this person.' })
+    if (!REPORT_REASONS.includes(body.reason)) return send(res, 400, { error: 'Choose a reason.' })
+    if (!hit(`report:${me.id}`, 10, 60 * MIN)) return tooMany('You have sent a lot of reports. Try again in an hour.')
+    db.prepare('INSERT INTO reports (id, reporter, target, reason, details, context, created) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(uid(), me.id, target.id, body.reason, clean(body.details, 1000), clean(body.context, 600), Date.now())
+    return send(res, 200, { ok: true })
+  }
+  if (p === '/api/contact' && m === 'POST') {
+    const email = clean(body.email, 120)
+    const text = clean(body.message, 2000)
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return send(res, 400, { error: 'Enter a valid email address so we can reply.' })
+    if (text.length < 10) return send(res, 400, { error: 'Tell us a little more.' })
+    if (!hit(`contact:${ip}`, 5, 60 * MIN)) return tooMany('You have sent several messages. Try again in an hour.')
+    db.prepare('INSERT INTO reports (id, reporter, reason, details, context, created) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(uid(), me?.id || '', 'Contact', text, email, Date.now())
+    return send(res, 200, { ok: true })
+  }
+
+  if (p.startsWith('/api/admin/')) {
+    if (!isAdmin(me?.id)) return send(res, 404, { error: 'Not found.' })
+    if (p === '/api/admin/overview' && m === 'GET') {
+      const mini = (id) => {
+        const u = id && qUser.get(id)
+        return u ? { ...publicUser(u), banned: !!u.banned } : null
+      }
+      const count = db.prepare("SELECT COUNT(DISTINCT reporter) AS n FROM reports WHERE target = ? AND target != ''")
+      return send(res, 200, {
+        reports: db.prepare("SELECT * FROM reports WHERE status = 'open' ORDER BY created DESC LIMIT 200").all()
+          .map((r) => ({ id: r.id, reason: r.reason, details: r.details, context: r.context, at: r.created, reporter: mini(r.reporter), target: mini(r.target), reporters: count.get(r.target).n })),
+        banned: db.prepare(`SELECT ${USER_COLS} FROM users WHERE banned > 0 ORDER BY banned DESC LIMIT 200`).all().map((u) => ({ ...publicUser(u), banned: true })),
+        members: db.prepare('SELECT COUNT(*) AS n FROM users WHERE email IS NOT NULL').get().n,
+        guests: db.prepare('SELECT COUNT(*) AS n FROM users WHERE email IS NULL').get().n,
+        online: online.size,
+        rooms: [...rooms.values()].map(publicRoom),
+      })
+    }
+    if (m !== 'POST') return send(res, 404, { error: 'Not found.' })
+    let hitPath = p.match(/^\/api\/admin\/reports\/([\w-]+)\/done$/)
+    if (hitPath) {
+      db.prepare("UPDATE reports SET status = 'done' WHERE id = ?").run(hitPath[1])
+      return send(res, 200, { ok: true })
+    }
+    hitPath = p.match(/^\/api\/admin\/users\/([\w-]+)\/ban$/)
+    if (hitPath) {
+      const u = qUser.get(hitPath[1])
+      if (!u || isAdmin(u.id)) return send(res, 400, { error: 'You cannot ban this person.' })
+      if (u.banned) unban(u)
+      else ban(u)
+      return send(res, 200, { profile: profile(qUser.get(u.id), me.id) })
+    }
+    hitPath = p.match(/^\/api\/admin\/rooms\/([a-z0-9-]+)\/close$/)
+    if (hitPath) {
+      const room = rooms.get(hitPath[1])
+      if (!room) return send(res, 404, { error: 'This room has ended.' })
+      for (const x of [...room.participants.values()]) {
+        const sock = io.sockets.sockets.get(x.socketId)
+        if (sock) leaveRoom(sock, 'A moderator closed this room.')
+      }
+      clearTimeout(room.emptyTimer)
+      rooms.delete(room.slug)
+      pushLobby()
+      return send(res, 200, { ok: true })
+    }
+    hitPath = p.match(/^\/api\/admin\/messages\/([\w-]+)\/delete$/)
+    if (hitPath) {
+      db.prepare('DELETE FROM global_messages WHERE id = ?').run(hitPath[1])
+      io.to('global').emit('global:removed', { id: hitPath[1] })
+      return send(res, 200, { ok: true })
+    }
+    return send(res, 404, { error: 'Not found.' })
+  }
 
   if (p === '/api/rooms' && m === 'GET') return send(res, 200, { rooms: [...rooms.values()].map(publicRoom) })
   if (p === '/api/rooms' && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Log in to create a room.' })
-    const room = createRoom(me, await readJson(req))
+    if (!hit(`room:${me.id}`, 6, 10 * MIN)) return tooMany('You opened several rooms just now. Wait a few minutes.')
+    const room = createRoom(me, body)
     pushLobby()
     return send(res, 200, { room: publicRoom(room) })
   }
@@ -338,13 +568,14 @@ async function api(req, res, url) {
   match = p.match(/^\/api\/users\/([\w-]+)$/)
   if (match && m === 'GET') {
     const u = qUser.get(match[1])
-    return u ? send(res, 200, { profile: profile(u, me?.id) }) : send(res, 404, { error: 'User not found.' })
+    return u && (!u.banned || isAdmin(me?.id)) ? send(res, 200, { profile: profile(u, me?.id) }) : send(res, 404, { error: 'User not found.' })
   }
   match = p.match(/^\/api\/users\/([\w-]+)\/follow$/)
   if (match && m === 'POST') {
     if (!me) return send(res, 401, { error: 'Log in to follow people.' })
     const u = qUser.get(match[1])
-    if (!u || u.id === me.id) return send(res, 400, { error: 'You cannot follow this user.' })
+    if (!u || u.banned || u.id === me.id) return send(res, 400, { error: 'You cannot follow this user.' })
+    if (!hit(`follow:${me.id}`, 40, 10 * MIN)) return tooMany('You are following people too fast. Wait a few minutes.')
     if (isFollowing(me.id, u.id)) db.prepare('DELETE FROM follows WHERE follower = ? AND followee = ?').run(me.id, u.id)
     else {
       if (blockedEither(me.id, u.id)) return send(res, 403, { error: 'You cannot follow this user.' })
@@ -356,7 +587,7 @@ async function api(req, res, url) {
   match = p.match(/^\/api\/users\/([\w-]+)\/(followers|following)$/)
   if (match && m === 'GET') {
     const [a, b] = match[2] === 'followers' ? ['follower', 'followee'] : ['followee', 'follower']
-    const rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id IN (SELECT ${a} FROM follows WHERE ${b} = ?) LIMIT 200`).all(match[1])
+    const rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id IN (SELECT ${a} FROM follows WHERE ${b} = ?) AND banned = 0 LIMIT 200`).all(match[1])
     return send(res, 200, { people: rows.map((u) => person(u, me?.id)) })
   }
   match = p.match(/^\/api\/users\/([\w-]+)\/block$/)
@@ -377,14 +608,14 @@ async function api(req, res, url) {
     const q = clean(url.searchParams.get('q'), 40)
     let rows
     if (q) {
-      rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE name LIKE ? ESCAPE '!' ORDER BY (email IS NULL), created DESC LIMIT 60`)
+      rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE name LIKE ? ESCAPE '!' AND banned = 0 ORDER BY (email IS NULL), created DESC LIMIT 60`)
         .all(`%${q.replace(/[!%_]/g, '!$&')}%`)
     } else {
       const ids = [...online.keys()].slice(0, 60)
       rows = ids.map((id) => qUser.get(id)).filter(Boolean)
       if (rows.length < 30) {
         const have = new Set(ids)
-        rows.push(...db.prepare(`SELECT ${USER_COLS} FROM users WHERE email IS NOT NULL ORDER BY created DESC LIMIT 40`).all().filter((u) => !have.has(u.id)))
+        rows.push(...db.prepare(`SELECT ${USER_COLS} FROM users WHERE email IS NOT NULL AND banned = 0 ORDER BY created DESC LIMIT 40`).all().filter((u) => !have.has(u.id)))
       }
     }
     const people = rows.filter((u) => u.id !== me?.id && !(me && blockedEither(me.id, u.id))).slice(0, 60).map((u) => person(u, me?.id))
@@ -396,7 +627,7 @@ async function api(req, res, url) {
   if (p === '/api/friends' && m === 'GET') {
     if (!me) return send(res, 401, { error: 'Log in first.' })
     const rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id IN (SELECT followee FROM follows WHERE follower = ?)
-                             AND id IN (SELECT follower FROM follows WHERE followee = ?) LIMIT 300`).all(me.id, me.id)
+                             AND id IN (SELECT follower FROM follows WHERE followee = ?) AND banned = 0 LIMIT 300`).all(me.id, me.id)
     return send(res, 200, { people: rows.map((u) => person(u, me.id)).sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name)) })
   }
   if (p === '/api/notifications' && m === 'GET') {
@@ -518,6 +749,7 @@ io.on('connection', (socket) => {
   socket.data.rate = {}
   if (u) {
     socket.join(`user:${u.id}`)
+    lastIp.set(u.id, hashIp(ipOf(socket.handshake.headers, socket.conn)))
     online.set(u.id, (online.get(u.id) || 0) + 1)
   }
   const roomOf = () => (socket.data.slug ? rooms.get(socket.data.slug) : null)
@@ -626,7 +858,7 @@ io.on('connection', (socket) => {
     room.language = clean(b.language, 30) || room.language
     if (LEVELS.includes(b.level)) room.level = b.level
     const max = parseInt(b.max, 10)
-    if (max) room.max = Math.min(25, Math.max(room.participants.size, 2, max))
+    if (max) room.max = Math.min(MAX_SEATS, Math.max(room.participants.size, 2, max))
     if (typeof b.locked === 'boolean') room.locked = b.locked
     pushRoom(room)
   }))
@@ -680,7 +912,7 @@ io.on('connection', (socket) => {
     const body = clean(text, 1000)
     if (!me) return reply({ error: 'Log in first.' })
     const target = qUser.get(String(to))
-    if (!target || target.id === me.id || !body) return reply({ error: 'Message could not be sent.' })
+    if (!target || target.banned || target.id === me.id || !body) return reply({ error: 'Message could not be sent.' })
     if (blockedEither(me.id, target.id)) return reply({ error: 'You cannot message this person.' })
     if (!isFriend(me.id, target.id)) return reply({ error: 'You can message each other once you both follow each other.' })
     if (!allow(socket, 'dm', 12, 10_000)) return reply({ error: 'You are sending messages too fast.' })
@@ -740,6 +972,7 @@ io.on('connection', (socket) => {
     if (left > 0) online.set(u.id, left)
     else {
       online.delete(u.id)
+      if (!qUser.get(u.id)) return // the account was just deleted
       db.prepare('UPDATE users SET last_seen = ? WHERE id = ?').run(Date.now(), u.id)
     }
   })

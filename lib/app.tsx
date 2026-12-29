@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
+import { analyticsState } from "./analytics";
+import { LegalLinks } from "./legal";
 
 export type User = {
   id: string; name: string; country: string; bio: string; native: string; learning: string;
-  guest: boolean; created: number; email?: string | null;
+  guest: boolean; created: number; email?: string | null; admin?: boolean;
 };
 export type RoomRef = { slug: string; name: string };
 /** A user in a list, with presence and how you relate to them. */
@@ -18,11 +20,12 @@ export type Room = {
   max: number; ownerId: string; createdAt: number; locked: boolean; participants: Participant[];
 };
 export type Message = { id: string; text: string; at: number; user: User };
-export type Profile = Person & { followers: number; following: number; blocked: boolean; canMessage: boolean; lastSeen: number };
+export type Profile = Person & { followers: number; following: number; blocked: boolean; canMessage: boolean; lastSeen: number; banned?: boolean };
 export type DirectMessage = { id: string; from: string; to: string; text: string; at: number; read: boolean };
 export type Notice = { id: string; type: "follow" | "friend" | "invite"; actor: User; data: { slug?: string; name?: string }; at: number; read: boolean };
 
 export const LEVELS = ["Any level", "Beginner", "Intermediate", "Advanced"];
+export const MAX_SEATS = 10;
 export const LANGUAGES = ["English", "Spanish", "French", "German", "Arabic", "Urdu", "Hindi", "Japanese", "Korean", "Chinese", "Portuguese", "Turkish", "Russian", "Italian", "Bengali", "Indonesian", "Persian"];
 
 export async function api<T = Record<string, unknown>>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -48,7 +51,7 @@ function refreshSocket() {
 
 /** Report something a person did to Google Tag Manager (no-op when analytics are off). Never pass names, emails or message text. */
 export function track(event: string, params: Record<string, string | number | boolean> = {}) {
-  if (typeof window === "undefined") return;
+  if (analyticsState() !== "on") return;
   const w = window as unknown as { dataLayer?: object[] };
   // Tag Manager remembers values between pushes, so clear the ones this event doesn't set.
   const cleared = { method: undefined, language: undefined, level: undefined, people: undefined };
@@ -73,6 +76,8 @@ const ICONS = {
   lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
   link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
   sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4",
+  flag: "M4 22V4s1-1 4-1 5 2 8 2 4-1 4-1v11s-1 1-4 1-5-2-8-2-4 1-4 1",
+  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z",
   close: "M18 6 6 18M6 6l12 12",
   back: "M19 12H5M12 19l-7-7 7-7",
   send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
@@ -93,6 +98,7 @@ type Toast = { id: number; text: string; href?: string };
 type Ctx = {
   me: User | null | undefined; // undefined while loading
   setMe: (u: User | null) => void;
+  signedIn: (u: User | null) => void; // the login cookie changed: update the page and the live connection
   requireLogin: (then?: () => void) => boolean;
   openLogin: () => void; // lets a guest turn their session into a real account
   logout: () => Promise<void>;
@@ -140,7 +146,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     s.on("dm:message", onDm);
     s.on("notify", onNotify);
     s.on("connect", load);
+    const onClosed = ({ reason }: { reason: string }) => {
+      setMeState(null);
+      toast(reason);
+    };
+    s.on("account:closed", onClosed);
     return () => {
+      s.off("account:closed", onClosed);
       s.off("inbox", setInbox);
       s.off("dm:message", onDm);
       s.off("notify", onNotify);
@@ -149,6 +161,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [meId, toast]);
 
   const setMe = useCallback((u: User | null) => setMeState(u), []);
+  const signedIn = useCallback((u: User | null) => {
+    setMeState(u);
+    refreshSocket();
+  }, []);
   const requireLogin = useCallback(
     (then?: () => void) => {
       if (me) return true;
@@ -166,7 +182,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <AppContext.Provider value={{ me, setMe, requireLogin, openLogin: () => setLoginOpen(true), logout, inbox: me ? inbox : { messages: 0, notifications: 0 }, toast }}>
+    <AppContext.Provider value={{ me, setMe, signedIn, requireLogin, openLogin: () => setLoginOpen(true), logout, inbox: me ? inbox : { messages: 0, notifications: 0 }, toast }}>
       {children}
       <div className="toasts" aria-live="polite">
         {toasts.map((t) =>
@@ -182,8 +198,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           guestId={me?.guest ? me.id : null}
           onClose={() => setLoginOpen(false)}
           onDone={(u) => {
-            setMeState(u);
-            refreshSocket();
+            signedIn(u);
             setLoginOpen(false);
             const fn = after.current;
             after.current = null;
@@ -208,6 +223,11 @@ export function noticeHref(n: Notice) {
 
 function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone: (u: User) => void; guestId: string | null }) {
   const [tab, setTab] = useState<"guest" | "login" | "signup">(guestId ? "signup" : "guest");
+  const [forgot, setForgot] = useState(false);
+  const [canReset, setCanReset] = useState(false);
+  useEffect(() => {
+    api<{ passwordReset: boolean }>("/api/config").then((d) => setCanReset(d.passwordReset)).catch(() => {});
+  }, []);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -229,6 +249,7 @@ function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone:
     }
   }
 
+  if (forgot) return <ForgotModal initial={email} onBack={() => setForgot(false)} onClose={onClose} />;
   return (
     <Modal onClose={onClose} title={guestId ? "Save your account" : "Join the conversation"}>
       <div className="tabs" role="tablist">
@@ -261,12 +282,44 @@ function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone:
         <button className="btn primary" disabled={busy}>
           {tab === "guest" ? "Start talking" : tab === "signup" ? "Create account" : "Log in"}
         </button>
+        {tab === "login" && canReset && <button type="button" className="link" onClick={() => setForgot(true)}>Forgot your password?</button>}
+        {tab === "guest" && <p className="hint">No email needed. Sign up later to keep your name, followers and messages on other devices.</p>}
         <p className="hint">
-          {tab === "guest"
-            ? "No email needed. Sign up later to keep your name, followers and messages on other devices."
-            : "By continuing you confirm you are 18 or older."}
+          By continuing you confirm you are 18 or older and agree to the <Link className="link" href="/terms" target="_blank">terms</Link> and <Link className="link" href="/privacy" target="_blank">privacy policy</Link>.
         </p>
       </form>
+    </Modal>
+  );
+}
+
+function ForgotModal({ initial, onBack, onClose }: { initial: string; onBack: () => void; onClose: () => void }) {
+  const [email, setEmail] = useState(initial);
+  const [error, setError] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setState("busy");
+    setError("");
+    try {
+      await api("/api/auth/forgot", { method: "POST", body: { email } });
+      setState("sent");
+    } catch (err) {
+      setError((err as Error).message);
+      setState("idle");
+    }
+  }
+  return (
+    <Modal onClose={onClose} title="Reset your password">
+      {state === "sent" ? (
+        <p role="status">If {email} has an account, a reset link is on its way. It works for one hour. Check your spam folder too.</p>
+      ) : (
+        <form className="form" onSubmit={submit}>
+          <label>Email<input type="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <button className="btn primary" disabled={state === "busy"}>Email me a reset link</button>
+        </form>
+      )}
+      <button className="link" onClick={onBack}>Back to log in</button>
     </Modal>
   );
 }
@@ -368,6 +421,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {item("/messages", "Messages", "chat", inbox.messages)}
           {item("/notifications", "Activity", "bell", inbox.notifications)}
           {item("/chat", "Lounge", "globe")}
+          {me?.admin && item("/admin", "Moderation", "shield")}
         </nav>
         <div className="rail-foot">
           {me ? (
@@ -385,6 +439,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ) : me === null ? (
             <button className="btn primary" onClick={() => requireLogin()}>Log in</button>
           ) : null}
+          <LegalLinks />
         </div>
       </aside>
       <main className="content">{children}</main>

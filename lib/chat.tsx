@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Avatar, Icon, timeOf, type Message } from "./app";
+import { ReportButton } from "./report";
 
 export function ChatPanel(props: {
   messages: Message[];
@@ -10,6 +11,7 @@ export function ChatPanel(props: {
   meId?: string;
   canDelete?: boolean;
   label?: string;
+  where: string; // named in reports about a message
   onSend: (text: string) => void;
   onTyping?: () => void;
   onDelete?: (id: string) => void;
@@ -43,6 +45,7 @@ export function ChatPanel(props: {
                 {props.canDelete && props.onDelete && (
                   <button className="link" onClick={() => props.onDelete!(m.id)}>Delete</button>
                 )}
+                {m.user.id !== props.meId && <ReportButton compact person={m.user} context={`${props.where} message: "${m.text}"`} />}
               </p>
               <p className="msg-text">{m.text}</p>
             </div>

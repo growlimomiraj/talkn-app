@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getSocket, Shell, useApp, type Message } from "@/lib/app";
+import { api, getSocket, Shell, useApp, type Message } from "@/lib/app";
 import { ChatPanel } from "@/lib/chat";
 
 export default function GlobalChatPage() {
@@ -18,7 +18,9 @@ export default function GlobalChatPage() {
       setNotice(t);
       setTimeout(() => setNotice(""), 3000);
     };
+    const onRemoved = (e: { id?: string; userId?: string }) => setMessages((list) => list.filter((m) => m.id !== e.id && m.user.id !== e.userId));
     s.on("global:message", onMessage);
+    s.on("global:removed", onRemoved);
     s.on("global:online", setOnline);
     s.on("global:notice", onNotice);
     s.on("connect", sub);
@@ -26,6 +28,7 @@ export default function GlobalChatPage() {
     return () => {
       s.emit("global:unsubscribe");
       s.off("global:message", onMessage);
+      s.off("global:removed", onRemoved);
       s.off("global:online", setOnline);
       s.off("global:notice", onNotice);
       s.off("connect", sub);
@@ -47,7 +50,15 @@ export default function GlobalChatPage() {
       </div>
       {notice && <p className="error" role="status">{notice}</p>}
       <div className="global-chat">
-        <ChatPanel label="Lounge chat" messages={messages} meId={me?.id} onSend={send} />
+        <ChatPanel
+          label="Lounge chat"
+          where="Lounge"
+          messages={messages}
+          meId={me?.id}
+          onSend={send}
+          canDelete={!!me?.admin}
+          onDelete={(id) => api(`/api/admin/messages/${id}/delete`, { method: "POST" }).catch((e) => setNotice((e as Error).message))}
+        />
       </div>
     </Shell>
   );

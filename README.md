@@ -36,7 +36,9 @@ Set `PORT` to change the port. Data (accounts, follows, global chat) is stored i
 | Voice engine (audio-only WebRTC mesh) | `lib/voice.ts` |
 | Login, app frame, shared UI | `lib/app.tsx`, `lib/rooms.tsx`, `lib/chat.tsx` |
 | Pages: landing, lobby, room, global chat, profile | `app/` |
-| End-to-end check against a running server | `node scripts/smoke.mjs http://localhost:3000` |
+| Privacy, terms, contact, password reset, moderation | `app/privacy`, `app/terms`, `app/contact`, `app/reset`, `app/admin` |
+| End-to-end check against a running server (never the live site: it creates users) | `node scripts/smoke.mjs http://localhost:3000` |
+| Safety checks: limits, reports, bans, reset, deletion (starts its own server) | `npm run build`, then `node scripts/safety.mjs` |
 
 ## Going live
 
@@ -53,5 +55,9 @@ On Render's free plan the service sleeps when idle (the first visit then takes a
   ICE_SERVERS=[{"urls":"stun:stun.l.google.com:19302"},{"urls":"turn:turn.example.com:3478","username":"user","credential":"pass"}]
   ```
 - **Set `SESSION_SECRET`** in `.env` to a long random string (otherwise one is generated into `data/secret`).
+- **Moderators.** Set `ADMIN_IDS` to a comma-separated list of user ids (the last part of a profile address, `/u/<id>`). They get a Moderation page with reports, contact messages, open rooms and bans.
+- **Password reset emails.** Set `RESEND_API_KEY` (resend.com) and verify the sending domain. `MAIL_FROM` and `SITE_URL` default to dunyatalk.com. Without the key the "Forgot your password?" link stays hidden.
+- **Hosted database.** Set `TURSO_URL` and `TURSO_TOKEN` to keep data across restarts on hosts with a temporary disk.
+- **Analytics.** Set `NEXT_PUBLIC_GTM_ID` at build time. Visitors in Europe and the UK are asked first.
 - **One server process.** Live rooms are held in memory, so run a single instance. Rooms close a minute after the last person leaves, and all rooms end if the server restarts.
-- **Room size.** Voice is peer-to-peer between everyone in a room, which is comfortable up to roughly 8 to 10 speakers. Larger rooms need a media server (an SFU such as LiveKit).
+- **Room size.** Voice is peer-to-peer between everyone in a room, so rooms are capped at 10 seats. Larger rooms need a media server (an SFU such as LiveKit).
