@@ -78,7 +78,7 @@ const SECRET = process.env.SESSION_SECRET || fs.readFileSync(secretFile, 'utf8')
 
 // ---------- helpers ----------
 const uid = () => crypto.randomBytes(9).toString('base64url')
-const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
+const clean = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').replace(/\s+/g, ' ').trim().slice(0, max)
 const sign = (id) => `${id}.${crypto.createHmac('sha256', SECRET).update(id).digest('base64url')}`
 function unsign(token) {
   if (!token) return null
@@ -93,7 +93,10 @@ function parseCookies(header = '') {
   const out = {}
   for (const part of header.split(';')) {
     const i = part.indexOf('=')
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim())
+    if (i < 1) continue
+    try {
+      out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim())
+    } catch {} // not a cookie we wrote
   }
   return out
 }
@@ -375,9 +378,12 @@ async function api(req, res, url) {
   const ip = ipOf(req.headers, req.socket)
   const body = m === 'GET' ? {} : await readJson(req)
   const tooMany = (error) => send(res, 429, { error })
+  if (!hit(`api:${ip}`, 900, MIN)) return tooMany('Too many requests. Wait a minute.')
 
   if (p === '/api/me' && m === 'GET') return send(res, 200, { user: me ? selfUser(me) : null })
-  if (p === '/api/config' && m === 'GET') return send(res, 200, { iceServers, levels: LEVELS, passwordReset: !!MAIL_KEY })
+  // The relay login is only for people who can join a room.
+  if (p === '/api/config' && m === 'GET')
+    return send(res, 200, { iceServers: me ? iceServers : [], levels: LEVELS, passwordReset: !!MAIL_KEY })
 
   if (p === '/api/auth/guest' && m === 'POST') {
     const b = body
@@ -685,8 +691,33 @@ const handle = app.getRequestHandler()
 await app.prepare()
 const upgrade = app.getUpgradeHandler()
 
+// What browsers may load and do on our pages. Next.js needs its inline scripts.
+const google = 'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com'
+const HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'microphone=(self), camera=(), geolocation=(), payment=()',
+  ...(dev ? {} : {
+    'Strict-Transport-Security': 'max-age=31536000',
+    'Content-Security-Policy': [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline' https://*.googletagmanager.com`,
+      "style-src 'self' 'unsafe-inline'",
+      `img-src 'self' data: ${google}`,
+      `connect-src 'self' ws: wss: ${google}`,
+      "object-src 'none'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
+    ].join('; '),
+  }),
+}
 const server = createServer((req, res) => {
-  const url = new URL(req.url, 'http://x')
+  for (const [k, v] of Object.entries(HEADERS)) res.setHeader(k, v)
+  let url
+  try {
+    url = new URL(req.url, 'http://x')
+  } catch {
+    return send(res, 400, { error: 'Bad address.' })
+  }
   if (url.pathname.startsWith('/api/')) {
     api(req, res, url).catch((err) => {
       console.error(err)
@@ -699,7 +730,33 @@ server.on('upgrade', (req, socket, head) => {
 })
 
 // ---------- realtime ----------
-io = new Server(server, { destroyUpgrade: false, maxHttpBufferSize: 100_000 })
+const socketsPerIp = new Map()
+io = new Server(server, {
+  destroyUpgrade: false,
+  maxHttpBufferSize: 100_000,
+  // Only our own pages may open a live connection from a browser.
+  allowRequest: (req, done) => {
+    let ok = true
+    try {
+      if (req.headers.origin) ok = new URL(req.headers.origin).host === req.headers.host
+    } catch {
+      ok = false
+    }
+    done(ok ? null : 'Not allowed', ok)
+  },
+})
+io.use((socket, nextStep) => {
+  const ip = ipOf(socket.handshake.headers, socket.conn)
+  const n = socketsPerIp.get(ip) || 0
+  if (n >= 80) return nextStep(new Error('Too many connections.'))
+  socketsPerIp.set(ip, n + 1)
+  socket.conn.once('close', () => {
+    const left = (socketsPerIp.get(ip) || 1) - 1
+    if (left > 0) socketsPerIp.set(ip, left)
+    else socketsPerIp.delete(ip)
+  })
+  nextStep()
+})
 
 let lobbyTimer = null
 function pushLobby() {
@@ -747,6 +804,21 @@ io.on('connection', (socket) => {
   const u = userFromCookie(socket.handshake.headers.cookie)
   socket.data.user = publicUser(u)
   socket.data.rate = {}
+  // A flood of messages ends the connection. Connecting to a full room takes a few hundred at most.
+  socket.use((_, nextStep) => {
+    if (allow(socket, 'all', 600, 10_000)) nextStep()
+    else socket.disconnect(true)
+  })
+  // Message contents come from strangers: nothing they send may break the server.
+  const listen = socket.on.bind(socket)
+  socket.on = (event, fn) => listen(event, (...args) => {
+    try {
+      if (args[0] === null && event !== 'global:subscribe') args[0] = undefined
+      return fn(...args)
+    } catch (err) {
+      console.error(`Ignored a bad "${event}" message: ${err.message}`)
+    }
+  })
   if (u) {
     socket.join(`user:${u.id}`)
     lastIp.set(u.id, hashIp(ipOf(socket.handshake.headers, socket.conn)))
@@ -799,7 +871,7 @@ io.on('connection', (socket) => {
   socket.on('rtc:signal', ({ to, data } = {}) => {
     const room = roomOf()
     const target = room?.participants.get(String(to))
-    if (!meIn(room) || !target || !data) return
+    if (!meIn(room) || !target || !data || typeof data !== 'object') return
     io.to(target.socketId).emit('rtc:signal', { from: socket.data.user.id, data })
   })
 

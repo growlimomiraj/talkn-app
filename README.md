@@ -59,5 +59,6 @@ On Render's free plan the service sleeps when idle (the first visit then takes a
 - **Password reset emails.** Set `RESEND_API_KEY` (resend.com) and verify the sending domain. `MAIL_FROM` and `SITE_URL` default to dunyatalk.com. Without the key the "Forgot your password?" link stays hidden.
 - **Hosted database.** Set `TURSO_URL` and `TURSO_TOKEN` to keep data across restarts on hosts with a temporary disk.
 - **Analytics.** Set `NEXT_PUBLIC_GTM_ID` at build time. Visitors in Europe and the UK are asked first.
+- **Allowed sources.** `server.mjs` sends a Content-Security-Policy. A new outside script or service (for example another tag added in Tag Manager) must be added there, or browsers block it.
 - **One server process.** Live rooms are held in memory, so run a single instance. Rooms close a minute after the last person leaves, and all rooms end if the server restarts.
 - **Room size.** Voice is peer-to-peer between everyone in a room, so rooms are capped at 10 seats. Larger rooms need a media server (an SFU such as LiveKit).

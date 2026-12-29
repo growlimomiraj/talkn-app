@@ -4,6 +4,7 @@ import { spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { createServer } from 'node:http'
+import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -164,6 +165,40 @@ try {
   while (accounts < 40 && (await call({ ip: '10.6.0.1' }, '/api/auth/guest', 'POST', { name: 'Bot' })).status === 200) accounts++
   check('mass sign-up is stopped', accounts === 20, accounts)
   check('odd request bodies are handled', (await fetch(`${base}/api/auth/login`, { method: 'POST', body: 'null' })).status === 401)
+
+  // Hostile input: refused, and the server keeps running for everyone else.
+  const page = (await fetch(base + '/rooms')).headers
+  check('pages carry the security headers', page.get('x-frame-options') === 'DENY' && page.get('content-security-policy')?.includes("frame-ancestors 'none'") && page.get('strict-transport-security') && page.get('x-content-type-options') === 'nosniff' && !page.get('x-powered-by'), Object.fromEntries(page))
+  check('relay login is hidden from strangers', (await call(null, '/api/config')).iceServers.length === 0 && (await call(cat, '/api/config')).iceServers.length > 0)
+  const badUrl = await new Promise((r) => {
+    let got = ''
+    const s = net.connect(PORT, 'localhost', () => s.write('GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n'))
+    s.on('data', (d) => (got += d))
+    s.on('close', () => r(got))
+    setTimeout(() => s.destroy(), 2000)
+  })
+  check('a broken address gets an answer', badUrl.startsWith('HTTP/1.1 400'), badUrl.slice(0, 60))
+  check('a broken cookie is ignored', (await call({ cookie: 'tk=%' }, '/api/me')).user === null)
+  const tryConnect = (headers) => new Promise((r) => {
+    const s = io(base, { transports: ['websocket'], extraHeaders: headers, reconnection: false, forceNew: true })
+    s.once('connect', () => r(s))
+    s.once('connect_error', () => r(null))
+  })
+  check('other websites cannot open a live connection', (await tryConnect({ origin: 'https://evil.example' })) === null)
+  const own = await tryConnect({ origin: base, cookie: 'tk=%' })
+  check('our own pages can', !!own)
+  for (const ev of ['rtc:signal', 'room:join', 'room:mute', 'room:chat', 'host:kick', 'dm:send', 'dm:read', 'global:send', 'room:invite'])
+    for (const bad of [null, 7, { slug: { toString: 1 }, text: { toString: 1 }, to: { toString: 1 }, userId: { toString: 1 }, from: { toString: 1 } }]) {
+      own?.emit(ev, bad, () => {})
+      cat.socket.emit(ev, bad, () => {})
+    }
+  await wait(300)
+  check('malformed messages do no harm', cat.socket.connected && own?.connected && (await call(null, '/api/config')).status === 200)
+  const flood = await tryConnect({ origin: base })
+  const cut = once(flood, 'disconnect')
+  for (let i = 0; i < 700; i++) flood.emit('room:typing')
+  check('a message flood is cut off', !!(await cut))
+  own?.close()
 
   // Deleting an account.
   const ann2 = { ...ann, cookie: done.cookie }
