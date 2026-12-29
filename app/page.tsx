@@ -38,7 +38,7 @@ const GUIDES = [
 const ABOUT = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE}/#org`, name: "DunyaTalk", url: SITE },
+    { "@type": "Organization", "@id": `${SITE}/#org`, name: "DunyaTalk", url: SITE, logo: `${SITE}/brand/icon-512.png` },
     { "@type": "WebSite", name: "DunyaTalk", url: SITE, inLanguage: "en", publisher: { "@id": `${SITE}/#org` } },
   ],
 };
