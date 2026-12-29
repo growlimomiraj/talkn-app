@@ -18,7 +18,7 @@ const FEATURES = [
   ["Free to use", "Opening and joining rooms costs nothing. Start as a guest in a few seconds."],
 ];
 const FAQ = [
-  ["What is Talkn?", "Talkn is a place to practise speaking a language out loud with real people, in small live voice rooms."],
+  ["What is DunyaTalk?", "DunyaTalk is a place to practise speaking a language out loud with real people, in small live voice rooms."],
   ["Do I need an account?", "No. Pick a display name and you are in. Create an account later if you want to keep your name and followers."],
   ["Do I have to speak?", "No. You join muted and can simply listen. Speak when you feel ready."],
   ["Can I start my own room?", "Yes. Choose a name, language, level and number of seats, then share the invite link."],
@@ -42,7 +42,7 @@ export default function Home() {
       <section className="hero">
         <p className="eyebrow">Live voice rooms</p>
         <h1>Speak it out loud, with people who are learning too.</h1>
-        <p className="lead">Talkn is free speaking practice in small live rooms. Step in muted, listen for a while, and talk when you are ready.</p>
+        <p className="lead">DunyaTalk is free speaking practice in small live rooms. Step in muted, listen for a while, and talk when you are ready.</p>
         <div className="row center">
           <Link href="/rooms" className="btn primary big">Find a room</Link>
           <a href="#how" className="btn ghost big">How it works</a>
@@ -91,7 +91,7 @@ export default function Home() {
 
       <footer className="foot">
         <Logo />
-        <p>© {new Date().getFullYear()} Talkn</p>
+        <p>© {new Date().getFullYear()} DunyaTalk</p>
       </footer>
     </div>
   );

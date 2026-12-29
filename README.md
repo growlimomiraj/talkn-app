@@ -1,5 +1,5 @@
 ---
-title: Talkn
+title: DunyaTalk
 emoji: 🎙
 colorFrom: red
 colorTo: yellow
@@ -8,7 +8,7 @@ app_port: 7860
 pinned: false
 ---
 
-# Talkn
+# DunyaTalk
 
 Live voice rooms for language practice. People open a room, others join muted, listen, and speak when ready.
 
@@ -40,7 +40,7 @@ Set `PORT` to change the port. Data (accounts, follows, global chat) is stored i
 
 ## Going live
 
-**Hosting.** Talkn needs a server that stays running and accepts WebSockets. Serverless hosts such as Vercel or Netlify only serve the pages, so login, rooms, chat and calls all fail there. Use an always-on Node host instead. For Render, this repo includes `render.yaml`:
+**Hosting.** DunyaTalk needs a server that stays running and accepts WebSockets. Serverless hosts such as Vercel or Netlify only serve the pages, so login, rooms, chat and calls all fail there. Use an always-on Node host instead. For Render, this repo includes `render.yaml`:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/growlimomiraj/talkn-app)
 

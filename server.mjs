@@ -1,4 +1,4 @@
-// Talkn server: Next.js UI + JSON API + realtime (presence, chat, WebRTC signaling).
+// DunyaTalk server: Next.js UI + JSON API + realtime (presence, chat, WebRTC signaling).
 import { createServer } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
 import crypto from 'node:crypto'
@@ -494,4 +494,4 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => pushOnline())
 })
 
-server.listen(port, () => console.log(`> Talkn ready on http://localhost:${port} (${dev ? 'development' : 'production'})`))
+server.listen(port, () => console.log(`> DunyaTalk ready on http://localhost:${port} (${dev ? 'development' : 'production'})`))

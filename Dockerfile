@@ -1,4 +1,4 @@
-# Runs Talkn as one always-on Node server on any container host.
+# Runs DunyaTalk as one always-on Node server on any container host.
 FROM node:24-slim
 WORKDIR /app
 COPY package*.json ./

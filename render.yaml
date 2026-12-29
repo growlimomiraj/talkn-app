@@ -1,4 +1,4 @@
-# Render blueprint: runs Talkn as one always-on Node web service.
+# Render blueprint: runs DunyaTalk as one always-on Node web service.
 # (The app needs a long-running server with WebSockets, which serverless hosts cannot provide.)
 services:
   - type: web

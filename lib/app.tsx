@@ -196,9 +196,9 @@ export function Avatar({ user, size = 40 }: { user: { id: string; name: string }
 
 export function Logo() {
   return (
-    <Link href="/" className="logo" aria-label="Talkn home">
+    <Link href="/" className="logo" aria-label="DunyaTalk home">
       <span className="logo-mark" aria-hidden><i /><i /><i /></span>
-      Talkn
+      DunyaTalk
     </Link>
   );
 }
