@@ -38,7 +38,11 @@ export default function PrivacyPage() {
         <li><b>Metered</b> relays calls that cannot connect directly.</li>
         <li><b>Google</b> provides analytics and helps browsers find each other for a call.</li>
         <li><b>Resend</b> delivers password reset emails, when you ask for one.</li>
+        <li><b>Anthropic</b> writes the replies of Dunya and Tanisha, our AI practice partners.</li>
       </ul>
+
+      <h2>The AI practice partners</h2>
+      <p>Dunya and Tanisha are AI, not people, and are always marked as AI. When they answer, the recent messages in that room&apos;s chat are sent to Anthropic so it can write the reply. Your voice is never sent to them: they only see words typed in the chat, or the words your browser hears while you have Talk to AI switched on. In Chrome and Edge, the browser turns that speech into text with its maker&apos;s speech service. A room&apos;s host can switch the AI partners off in the room settings.</p>
 
       <h2>How long we keep it, and deleting it</h2>
       <p>We keep your account until you delete it. Open your profile and choose <b>Delete account</b>. That removes your account, profile, connections, private messages (for the other person too), lounge messages and reports straight away. Copies in our database provider&apos;s backups may last a little longer.</p>

@@ -245,7 +245,8 @@ a.toast:hover { text-decoration: underline; }
 .msg { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
 .msg > div { min-width: 0; }
 .msg-head { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
-.msg-head a { font-weight: 700; }
+.msg-head a, .msg-head b { font-weight: 700; }
+.msg-head .tag { font-size: 11px; padding: 0 7px; }
 .msg-head a:hover { text-decoration: underline; }
 .msg.mine .msg-head a { color: var(--accent); }
 .msg-head time { color: var(--muted); font-size: 12px; }
@@ -281,6 +282,7 @@ a.toast:hover { text-decoration: underline; }
 .ctl { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 18px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); font-weight: 600; }
 .ctl:hover { background: var(--hover); }
 .ctl b { font-weight: 400; font-size: 18px; }
+.ctl b:not(.dot):not(:empty) { font-weight: 800; }
 .ctl.on { background: var(--live); border-color: var(--live); color: #2a1a00; }
 .ctl.warn { color: #ffd65a; }
 .ctl.danger { background: var(--danger); border-color: var(--danger); color: #2a0610; }

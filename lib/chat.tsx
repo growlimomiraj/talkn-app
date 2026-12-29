@@ -40,12 +40,12 @@ export function ChatPanel(props: {
             <Avatar user={m.user} size={28} />
             <div>
               <p className="msg-head">
-                <Link href={`/u/${m.user.id}`} target="_blank">{m.user.name}</Link>
+                {m.user.ai ? <b>{m.user.name} <span className="tag">AI</span></b> : <Link href={`/u/${m.user.id}`} target="_blank">{m.user.name}</Link>}
                 <time>{timeOf(m.at)}</time>
                 {props.canDelete && props.onDelete && (
                   <button className="link" onClick={() => props.onDelete!(m.id)}>Delete</button>
                 )}
-                {m.user.id !== props.meId && <ReportButton compact person={m.user} context={`${props.where} message: "${m.text}"`} />}
+                {m.user.id !== props.meId && !m.user.ai && <ReportButton compact person={m.user} context={`${props.where} message: "${m.text}"`} />}
               </p>
               <p className="msg-text">{m.text}</p>
             </div>

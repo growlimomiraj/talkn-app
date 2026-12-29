@@ -7,6 +7,7 @@ import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, MA
 import { ChatPanel } from "@/lib/chat";
 import { ReportButton } from "@/lib/report";
 import { Voice } from "@/lib/voice";
+import { sayAloud, startListening, stopListening, stopTalking } from "@/lib/speech";
 
 const REACTIONS = ["👍", "😂", "❤️", "👏", "🔥", "😮"];
 type JoinAck = { error?: string; room?: Room; messages?: Message[]; peers?: string[] };
@@ -34,6 +35,13 @@ export default function RoomPage() {
   const [selected, setSelected] = useState<Participant | null>(null);
   const [editing, setEditing] = useState(false);
   const [inviting, setInviting] = useState(false);
+  const [listening, setListening] = useState(false);
+  const deafRef = useRef(false);
+  const askRef = useRef<string | true>(true); // which AI partner the spoken words are for
+  const languageRef = useRef("English");
+  useEffect(() => {
+    languageRef.current = room?.language || "English";
+  }, [room?.language]);
 
   const voice = useRef<Voice | null>(null);
   const joinedRef = useRef(false);
@@ -42,6 +50,7 @@ export default function RoomPage() {
     chatOpenRef.current = chatOpen;
   }, [chatOpen]);
   const meId = me?.id;
+  const bots = room?.bots || [];
 
   const flash = useCallback((text: string) => {
     setNotice(text);
@@ -61,6 +70,9 @@ export default function RoomPage() {
     joinedRef.current = false;
     voice.current?.destroy();
     voice.current = null;
+    stopTalking();
+    stopListening();
+    setListening(false);
     setJoined(false);
     setSpeaking(new Set());
   }, []);
@@ -135,6 +147,8 @@ export default function RoomPage() {
     const onChat = (m: Message) => {
       setMessages((list) => [...list.slice(-199), m]);
       if (!chatOpenRef.current) setUnread((n) => n + 1);
+      // The AI partners have no microphone: each listener's own device reads their words aloud.
+      if (m.user.ai && joinedRef.current && !deafRef.current) sayAloud(m.text, languageRef.current, m.user.id, (on) => markSpeaking(m.user.id, on));
     };
     const onDeleted = ({ id }: { id: string }) => setMessages((list) => list.filter((m) => m.id !== id));
     let typingTimer: ReturnType<typeof setTimeout>;
@@ -195,6 +209,8 @@ export default function RoomPage() {
   useEffect(
     () => () => {
       if (joinedRef.current) getSocket().emit("room:leave");
+      stopTalking();
+      stopListening();
       voice.current?.destroy();
       voice.current = null;
       joinedRef.current = false;
@@ -213,6 +229,34 @@ export default function RoomPage() {
     v.setMuted(next);
     setMuted(next);
     getSocket().emit("room:mute", { muted: next });
+  }
+  /**
+   * Talk with the AI partners by voice. It stays on until pressed again, so a conversation
+   * needs one press. Tapping a partner's seat turns it on and addresses her.
+   */
+  function askAi(botId?: string) {
+    if (listening && !botId) {
+      stopListening();
+      setListening(false);
+      return;
+    }
+    askRef.current = botId || true;
+    if (listening) return flash(`Go ahead, ${bots.find((b) => b.id === botId)?.name} is listening.`);
+    const started = startListening(languageRef.current, {
+      onText: (text) => getSocket().emit("room:chat", { text, ai: askRef.current }),
+      onStop: (problem) => {
+        setListening(false);
+        if (problem) flash(problem);
+      },
+    });
+    if (started) {
+      setListening(true);
+      track("ask_ai");
+      flash("The AI partners are listening. Speak, and press AI again to stop.");
+    } else {
+      setChatOpen(true);
+      flash("Type your message to Dunya or Tanisha in the chat. Speaking to them works in Chrome and Edge.");
+    }
   }
   function leave() {
     getSocket().emit("room:leave");
@@ -246,7 +290,10 @@ export default function RoomPage() {
             {people.map((p) => (
               <li key={p.id}><Avatar user={p} size={48} /><span>{p.name}</span></li>
             ))}
-            {people.length === 0 && <li className="empty">Nobody is here yet.</li>}
+            {bots.map((b) => (
+              <li key={b.id}><Avatar user={b} size={48} /><span>{b.name} (AI)</span></li>
+            ))}
+            {people.length === 0 && bots.length === 0 && <li className="empty">Nobody is here yet.</li>}
           </ul>
           <p className="hint">You join muted. Your browser will ask for the microphone so you can speak when you are ready.</p>
           {notice && <p className="error" role="alert">{notice}</p>}
@@ -299,6 +346,13 @@ export default function RoomPage() {
             </button>
           );
         })}
+        {bots.map((b) => (
+          <button key={b.id} className={`seat ${speaking.has(b.id) ? "talking" : ""}`} onClick={() => askAi(b.id)} aria-label={`${b.name}, AI practice partner. Talk to ${b.name}`}>
+            <span className="seat-face"><Avatar user={b} size={92} /></span>
+            <span className="seat-name">{b.name}</span>
+            <span className="tag">AI partner</span>
+          </button>
+        ))}
       </section>
 
       {notice && <div className="toast" role="status">{notice}</div>}
@@ -307,12 +361,17 @@ export default function RoomPage() {
         <button className={`ctl ${muted ? "" : "on"}`} onClick={toggleMic} aria-pressed={!muted}>
           <Icon name={muted ? "micOff" : "mic"} /><span>{muted ? "Unmute" : "Mute"}</span>
         </button>
-        <button className={`ctl ${deaf ? "warn" : ""}`} aria-pressed={deaf} onClick={() => { voice.current?.setDeafened(!deaf); setDeaf(!deaf); }}>
+        <button className={`ctl ${deaf ? "warn" : ""}`} aria-pressed={deaf} onClick={() => { voice.current?.setDeafened(!deaf); deafRef.current = !deaf; if (!deaf) stopTalking(); setDeaf(!deaf); }}>
           <Icon name={deaf ? "soundOff" : "sound"} /><span>{deaf ? "Sound off" : "Sound on"}</span>
         </button>
         <button className={`ctl ${hand ? "on" : ""}`} aria-pressed={hand} onClick={() => { getSocket().emit("room:hand", { raised: !hand }); setHand(!hand); }}>
           <b aria-hidden>✋</b><span>{hand ? "Lower hand" : "Raise hand"}</span>
         </button>
+        {bots.length > 0 && (
+          <button className={`ctl ${listening ? "on" : ""}`} onClick={() => askAi()} aria-pressed={listening}>
+            <b aria-hidden>AI</b><span>{listening ? "AI is listening" : "Talk to AI"}</span>
+          </button>
+        )}
         <div className="reactions" role="group" aria-label="Send a reaction">
           {REACTIONS.map((e) => (
             <button key={e} onClick={() => getSocket().emit("room:reaction", { emoji: e })} aria-label={`React ${e}`}>{e}</button>
@@ -391,7 +450,7 @@ function PersonModal({ person, isHost, isSelf, isOwner, roomName, onClose }: { p
 }
 
 function SettingsModal({ room, onClose }: { room: Room; onClose: () => void }) {
-  const [form, setForm] = useState({ name: room.name, topic: room.topic, language: room.language, level: room.level, max: room.max, locked: room.locked });
+  const [form, setForm] = useState({ name: room.name, topic: room.topic, language: room.language, level: room.level, max: room.max, locked: room.locked, ai: room.ai !== false });
   const set = (k: string, v: string | number | boolean) => setForm((f) => ({ ...f, [k]: v }));
   return (
     <Modal title="Room settings" onClose={onClose}>
@@ -418,6 +477,12 @@ function SettingsModal({ room, onClose }: { room: Room; onClose: () => void }) {
           <input type="checkbox" checked={form.locked} onChange={(e) => set("locked", e.target.checked)} />
           <span>Lock the room<small>Nobody new can join until you unlock it.</small></span>
         </label>
+        {room.ai != null && (
+          <label className="check">
+            <input type="checkbox" checked={form.ai} onChange={(e) => set("ai", e.target.checked)} />
+            <span>AI practice partners<small>Dunya and Tanisha answer when someone talks to them.</small></span>
+          </label>
+        )}
         <button className="btn primary">Save settings</button>
       </form>
     </Modal>
