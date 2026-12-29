@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Avatar, timeOf, type Message } from "./app";
+import { Avatar, Icon, timeOf, type Message } from "./app";
 
 export function ChatPanel(props: {
   messages: Message[];
@@ -65,7 +65,7 @@ export function ChatPanel(props: {
             }
           }}
         />
-        <button className="btn primary small">Send</button>
+        <button className="btn primary icon-only" aria-label="Send"><Icon name="send" size={18} /></button>
       </form>
     </aside>
   );

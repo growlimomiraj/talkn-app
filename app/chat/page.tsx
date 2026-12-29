@@ -41,13 +41,13 @@ export default function GlobalChatPage() {
     <Shell>
       <div className="page-head">
         <div>
-          <h1>Global chat</h1>
-          <p className="sub">{online} {online === 1 ? "person" : "people"} here now. Find someone to talk to, then open a room.</p>
+          <h1>Lounge</h1>
+          <p className="sub">{online} {online === 1 ? "person" : "people"} here now. An open chat for everyone: find someone to talk to, then open a room.</p>
         </div>
       </div>
       {notice && <p className="error" role="status">{notice}</p>}
       <div className="global-chat">
-        <ChatPanel label="Global chat" messages={messages} meId={me?.id} onSend={send} />
+        <ChatPanel label="Lounge chat" messages={messages} meId={me?.id} onSend={send} />
       </div>
     </Shell>
   );

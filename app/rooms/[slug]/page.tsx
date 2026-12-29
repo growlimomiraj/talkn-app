@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, Avatar, getSocket, LANGUAGES, LEVELS, Logo, Modal, useApp, type Message, type Participant, type Profile, type Room } from "@/lib/app";
+import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, Modal, PersonRow, useApp, type Message, type Participant, type Person, type Profile, type Room } from "@/lib/app";
 import { ChatPanel } from "@/lib/chat";
 import { Voice } from "@/lib/voice";
 
@@ -27,10 +27,12 @@ export default function RoomPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [typing, setTyping] = useState("");
   const [bursts, setBursts] = useState<{ key: number; userId: string; emoji: string }[]>([]);
-  const [chatOpen, setChatOpen] = useState(true);
+  // On a phone the chat starts closed so the people in the room get the screen.
+  const [chatOpen, setChatOpen] = useState(() => typeof window === "undefined" || window.innerWidth > 900);
   const [unread, setUnread] = useState(0);
   const [selected, setSelected] = useState<Participant | null>(null);
   const [editing, setEditing] = useState(false);
+  const [inviting, setInviting] = useState(false);
 
   const voice = useRef<Voice | null>(null);
   const joinedRef = useRef(false);
@@ -235,7 +237,7 @@ export default function RoomPage() {
       <div className="center-screen">
         <Logo />
         <div className="prejoin">
-          <p className="meta">{room.language} · {room.level}</p>
+          <p className="chips"><span className="chip accent">{room.language}</span><span className="chip">{room.level}</span>{room.locked && <span className="chip"><Icon name="lock" size={14} />Locked</span>}</p>
           <h1>{room.name}</h1>
           {room.topic && <p className="sub">{room.topic}</p>}
           <ul className="faces">
@@ -247,7 +249,7 @@ export default function RoomPage() {
           <p className="hint">You join muted. Your browser will ask for the microphone so you can speak when you are ready.</p>
           {notice && <p className="error" role="alert">{notice}</p>}
           <div className="row center">
-            <Link href="/rooms" className="btn ghost">Back</Link>
+            <Link href="/rooms" className="btn ghost">Back to rooms</Link>
             <button className="btn primary" disabled={joining || me === undefined} onClick={() => requireLogin(() => joinRef.current()) && join()}>
               {joining ? "Joining…" : me ? "Join room" : "Log in to join"}
             </button>
@@ -262,16 +264,17 @@ export default function RoomPage() {
       <header className="room-head">
         <div>
           <h1>{room.name}</h1>
-          <p className="meta">
-            {room.language} · {room.level} · {people.length} / {room.max}
-            {room.topic && <> · {room.topic}</>}
+          <p className="chips">
+            <span className="chip accent">{room.language}</span>
+            <span className="chip">{room.level}</span>
+            <span className="chip">{people.length} of {room.max} seats</span>
+            {room.locked && <span className="chip"><Icon name="lock" size={14} />Locked</span>}
           </p>
+          {room.topic && <p className="meta">{room.topic}</p>}
         </div>
         <div className="head-actions">
-          {isHost && <button className="btn small" onClick={() => setEditing(true)}>Room settings</button>}
-          <button className="btn small" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => flash("Invite link copied."))}>
-            Copy invite link
-          </button>
+          {isHost && <button className="btn small" onClick={() => setEditing(true)}><Icon name="sliders" size={16} />Settings</button>}
+          <button className="btn small" onClick={() => setInviting(true)}><Icon name="invite" size={16} />Invite</button>
         </div>
       </header>
 
@@ -281,10 +284,10 @@ export default function RoomPage() {
           return (
             <button key={p.id} className={`seat ${talking ? "talking" : ""}`} onClick={() => setSelected(p)} aria-label={`${p.name}${p.muted ? ", muted" : ""}${talking ? ", speaking" : ""}`}>
               <span className="seat-face">
-                <Avatar user={p} size={84} />
+                <Avatar user={p} size={92} />
                 {bursts.filter((b) => b.userId === p.id).map((b) => <span key={b.key} className="burst">{b.emoji}</span>)}
                 {p.hand && <span className="badge hand" title="Hand raised">✋</span>}
-                <span className={`badge mic ${p.muted ? "off" : ""}`} aria-hidden>{p.muted ? "🔇" : "🎤"}</span>
+                <span className={`badge mic ${p.muted ? "off" : ""}`} aria-hidden><Icon name={p.muted ? "micOff" : "mic"} size={15} /></span>
               </span>
               <span className="seat-name">
                 {p.name}
@@ -300,13 +303,13 @@ export default function RoomPage() {
 
       <footer className="controls">
         <button className={`ctl ${muted ? "" : "on"}`} onClick={toggleMic} aria-pressed={!muted}>
-          <span aria-hidden>{muted ? "🔇" : "🎤"}</span>{muted ? "Unmute" : "Mute"}
+          <Icon name={muted ? "micOff" : "mic"} /><span>{muted ? "Unmute" : "Mute"}</span>
         </button>
         <button className={`ctl ${deaf ? "warn" : ""}`} aria-pressed={deaf} onClick={() => { voice.current?.setDeafened(!deaf); setDeaf(!deaf); }}>
-          <span aria-hidden>{deaf ? "🔈" : "🔊"}</span>{deaf ? "Sound off" : "Sound on"}
+          <Icon name={deaf ? "soundOff" : "sound"} /><span>{deaf ? "Sound off" : "Sound on"}</span>
         </button>
         <button className={`ctl ${hand ? "on" : ""}`} aria-pressed={hand} onClick={() => { getSocket().emit("room:hand", { raised: !hand }); setHand(!hand); }}>
-          <span aria-hidden>✋</span>{hand ? "Lower hand" : "Raise hand"}
+          <b aria-hidden>✋</b><span>{hand ? "Lower hand" : "Raise hand"}</span>
         </button>
         <div className="reactions" role="group" aria-label="Send a reaction">
           {REACTIONS.map((e) => (
@@ -314,9 +317,9 @@ export default function RoomPage() {
           ))}
         </div>
         <button className="ctl" aria-pressed={chatOpen} onClick={() => { setChatOpen(!chatOpen); setUnread(0); }}>
-          <span aria-hidden>💬</span>Chat{unread > 0 && <b className="dot">{unread}</b>}
+          <Icon name="chat" /><span>Chat</span>{unread > 0 && <b className="dot">{unread}</b>}
         </button>
-        <button className="ctl danger" onClick={leave}><span aria-hidden>🚪</span>Leave</button>
+        <button className="ctl danger" onClick={leave}><Icon name="leave" /><span>Leave</span></button>
       </footer>
 
       {chatOpen && (
@@ -341,6 +344,7 @@ export default function RoomPage() {
         />
       )}
       {editing && <SettingsModal room={room} onClose={() => setEditing(false)} />}
+      {inviting && <InviteModal room={room} onClose={() => setInviting(false)} flash={flash} />}
     </div>
   );
 }
@@ -360,19 +364,14 @@ function PersonModal({ person, isHost, isSelf, isOwner, onClose }: { person: Par
       <div className="person">
         <Avatar user={person} size={72} />
         <div>
-          <p className="meta">{[profile?.country, profile ? `${profile.followers} followers` : ""].filter(Boolean).join(" · ") || " "}</p>
+          <p className="meta">{[profile?.country, profile?.native && `Speaks ${profile.native}`, profile?.learning && `Learning ${profile.learning}`, profile ? `${profile.followers} followers` : ""].filter(Boolean).join(", ") || " "}</p>
+          {!isSelf && profile && !profile.canMessage && <p className="hint">{profile.followsMe ? "Follows you. Follow back to message each other." : "Follow each other to message privately."}</p>}
           {profile?.bio && <p>{profile.bio}</p>}
         </div>
       </div>
       <div className="row wrap">
-        {!isSelf && profile && (
-          <button
-            className={`btn ${profile.isFollowing ? "" : "primary"}`}
-            onClick={() => api<{ profile: Profile }>(`/api/users/${person.id}/follow`, { method: "POST" }).then((d) => setProfile(d.profile)).catch(() => {})}
-          >
-            {profile.isFollowing ? "Following" : "Follow"}
-          </button>
-        )}
+        {!isSelf && profile && <FollowButton person={profile} onChange={setProfile} />}
+        {!isSelf && profile?.canMessage && <Link className="btn" href={`/messages?u=${person.id}`} target="_blank"><Icon name="chat" size={18} />Message</Link>}
         <Link className="btn" href={`/u/${person.id}`} target="_blank">View profile</Link>
         {isHost && !isSelf && (
           <>
@@ -387,8 +386,8 @@ function PersonModal({ person, isHost, isSelf, isOwner, onClose }: { person: Par
 }
 
 function SettingsModal({ room, onClose }: { room: Room; onClose: () => void }) {
-  const [form, setForm] = useState({ name: room.name, topic: room.topic, language: room.language, level: room.level, max: room.max });
-  const set = (k: string, v: string | number) => setForm((f) => ({ ...f, [k]: v }));
+  const [form, setForm] = useState({ name: room.name, topic: room.topic, language: room.language, level: room.level, max: room.max, locked: room.locked });
+  const set = (k: string, v: string | number | boolean) => setForm((f) => ({ ...f, [k]: v }));
   return (
     <Modal title="Room settings" onClose={onClose}>
       <form
@@ -410,8 +409,48 @@ function SettingsModal({ room, onClose }: { room: Room; onClose: () => void }) {
           </label>
           <label>Seats<input type="number" min={2} max={25} value={form.max} onChange={(e) => set("max", Number(e.target.value))} /></label>
         </div>
-        <button className="btn primary">Save</button>
+        <label className="check">
+          <input type="checkbox" checked={form.locked} onChange={(e) => set("locked", e.target.checked)} />
+          <span>Lock the room<small>Nobody new can join until you unlock it.</small></span>
+        </label>
+        <button className="btn primary">Save settings</button>
       </form>
+    </Modal>
+  );
+}
+
+function InviteModal({ room, onClose, flash }: { room: Room; onClose: () => void; flash: (t: string) => void }) {
+  const [friends, setFriends] = useState<Person[] | null>(null);
+  const [sent, setSent] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    api<{ people: Person[] }>("/api/friends").then((d) => setFriends(d.people)).catch(() => setFriends([]));
+  }, []);
+  const here = new Set(room.participants.map((p) => p.id));
+  const invite = (p: Person) =>
+    getSocket().emit("room:invite", { userId: p.id }, (ack: { error?: string }) => {
+      if (ack.error) return flash(ack.error);
+      setSent((s) => new Set(s).add(p.id));
+    });
+  const list = (friends || []).filter((p) => !here.has(p.id));
+  return (
+    <Modal title="Invite people" onClose={onClose}>
+      <button className="btn" onClick={() => navigator.clipboard?.writeText(window.location.href).then(() => flash("Invite link copied."))}>
+        <Icon name="link" size={18} />Copy invite link
+      </button>
+      <h3>Your friends</h3>
+      {friends === null ? (
+        <p className="sub">Loading…</p>
+      ) : list.length === 0 ? (
+        <p className="sub">{friends.length ? "All your friends are already here." : "Friends are people you follow who follow you back. They will be listed here."}</p>
+      ) : (
+        <ul className="person-list plain">
+          {list.map((p) => (
+            <PersonRow key={p.id} person={p}>
+              <button className="btn small primary" disabled={sent.has(p.id)} onClick={() => invite(p)}>{sent.has(p.id) ? "Invited" : "Invite"}</button>
+            </PersonRow>
+          ))}
+        </ul>
+      )}
     </Modal>
   );
 }

@@ -5,17 +5,25 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 
-export type User = { id: string; name: string; country: string; bio: string; guest: boolean; created: number; email?: string | null };
+export type User = {
+  id: string; name: string; country: string; bio: string; native: string; learning: string;
+  guest: boolean; created: number; email?: string | null;
+};
+export type RoomRef = { slug: string; name: string };
+/** A user in a list, with presence and how you relate to them. */
+export type Person = User & { online: boolean; room: RoomRef | null; isFollowing: boolean; followsMe: boolean };
 export type Participant = User & { muted: boolean; hand: boolean; speaking: boolean; joinedAt: number };
 export type Room = {
   slug: string; name: string; language: string; level: string; topic: string;
-  max: number; ownerId: string; createdAt: number; participants: Participant[];
+  max: number; ownerId: string; createdAt: number; locked: boolean; participants: Participant[];
 };
 export type Message = { id: string; text: string; at: number; user: User };
-export type Profile = User & { followers: number; following: number; isFollowing: boolean; room: { slug: string; name: string } | null };
+export type Profile = Person & { followers: number; following: number; blocked: boolean; canMessage: boolean; lastSeen: number };
+export type DirectMessage = { id: string; from: string; to: string; text: string; at: number; read: boolean };
+export type Notice = { id: string; type: "follow" | "friend" | "invite"; actor: User; data: { slug?: string; name?: string }; at: number; read: boolean };
 
 export const LEVELS = ["Any level", "Beginner", "Intermediate", "Advanced"];
-export const LANGUAGES = ["English", "Spanish", "French", "German", "Arabic", "Urdu", "Hindi", "Japanese", "Korean", "Chinese", "Portuguese", "Turkish"];
+export const LANGUAGES = ["English", "Spanish", "French", "German", "Arabic", "Urdu", "Hindi", "Japanese", "Korean", "Chinese", "Portuguese", "Turkish", "Russian", "Italian", "Bengali", "Indonesian", "Persian"];
 
 export async function api<T = Record<string, unknown>>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
   const res = await fetch(path, {
@@ -38,12 +46,49 @@ function refreshSocket() {
   if (socket) socket.disconnect().connect();
 }
 
+// ---------- icons ----------
+const ICONS = {
+  rooms: "M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4",
+  people: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75",
+  user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  chat: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+  globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z",
+  bell: "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0",
+  mic: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3",
+  micOff: "M9 9v3a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.7-1.3M19 10v2a7 7 0 0 1-.6 2.8M5 10v2a7 7 0 0 0 11.2 5.6M12 19v3M3 3l18 18",
+  sound: "M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
+  soundOff: "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
+  leave: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+  plus: "M12 5v14M5 12h14",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+  lock: "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  sliders: "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4",
+  close: "M18 6 6 18M6 6l12 12",
+  back: "M19 12H5M12 19l-7-7 7-7",
+  send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
+  check: "M20 6 9 17l-5-5",
+  invite: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6",
+} as const;
+export type IconName = keyof typeof ICONS;
+export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
+  return (
+    <svg className="icon" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={ICONS[name]} />
+    </svg>
+  );
+}
+
+// ---------- app state ----------
+type Toast = { id: number; text: string; href?: string };
 type Ctx = {
   me: User | null | undefined; // undefined while loading
   setMe: (u: User | null) => void;
   requireLogin: (then?: () => void) => boolean;
   openLogin: () => void; // lets a guest turn their session into a real account
   logout: () => Promise<void>;
+  inbox: { messages: number; notifications: number };
+  toast: (text: string, href?: string) => void;
 };
 const AppContext = createContext<Ctx | null>(null);
 export const useApp = () => useContext(AppContext)!;
@@ -51,7 +96,10 @@ export const useApp = () => useContext(AppContext)!;
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [me, setMeState] = useState<User | null | undefined>(undefined);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [inbox, setInbox] = useState({ messages: 0, notifications: 0 });
+  const [toasts, setToasts] = useState<Toast[]>([]);
   const after = useRef<(() => void) | null>(null);
+  const meId = me?.id;
 
   useEffect(() => {
     api<{ user: User | null }>("/api/me")
@@ -61,6 +109,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => setMeState(null));
   }, []);
+
+  const toast = useCallback((text: string, href?: string) => {
+    const id = Date.now() + Math.random();
+    setToasts((t) => [...t.slice(-2), { id, text, href }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 6000);
+  }, []);
+
+  // Unread counts, new-message and notification pop-ups.
+  useEffect(() => {
+    if (!meId) return;
+    const s = getSocket();
+    const load = () => api<Ctx["inbox"]>("/api/inbox").then(setInbox).catch(() => {});
+    const onDm = (e: { message: DirectMessage; user: User }) => {
+      if (e.message.from === meId || window.location.pathname.startsWith("/messages")) return;
+      toast(`${e.user.name}: ${e.message.text.slice(0, 80)}`, `/messages?u=${e.user.id}`);
+    };
+    const onNotify = (n: Notice) => toast(noticeText(n), noticeHref(n));
+    load();
+    s.on("inbox", setInbox);
+    s.on("dm:message", onDm);
+    s.on("notify", onNotify);
+    s.on("connect", load);
+    return () => {
+      s.off("inbox", setInbox);
+      s.off("dm:message", onDm);
+      s.off("notify", onNotify);
+      s.off("connect", load);
+    };
+  }, [meId, toast]);
 
   const setMe = useCallback((u: User | null) => setMeState(u), []);
   const requireLogin = useCallback(
@@ -75,12 +152,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     await api("/api/auth/logout", { method: "POST" });
     setMeState(null);
+    setInbox({ messages: 0, notifications: 0 });
     refreshSocket();
   }, []);
 
   return (
-    <AppContext.Provider value={{ me, setMe, requireLogin, openLogin: () => setLoginOpen(true), logout }}>
+    <AppContext.Provider value={{ me, setMe, requireLogin, openLogin: () => setLoginOpen(true), logout, inbox: me ? inbox : { messages: 0, notifications: 0 }, toast }}>
       {children}
+      <div className="toasts" aria-live="polite">
+        {toasts.map((t) =>
+          t.href ? (
+            <Link key={t.id} href={t.href} className="toast" onClick={() => setToasts((l) => l.filter((x) => x.id !== t.id))}>{t.text}</Link>
+          ) : (
+            <p key={t.id} className="toast">{t.text}</p>
+          ),
+        )}
+      </div>
       {loginOpen && (
         <LoginModal
           guestId={me?.guest ? me.id : null}
@@ -97,6 +184,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       )}
     </AppContext.Provider>
   );
+}
+
+export function noticeText(n: Notice) {
+  if (n.type === "friend") return `${n.actor.name} followed you back. You can now message each other.`;
+  if (n.type === "invite") return `${n.actor.name} invited you to "${n.data.name || "a room"}".`;
+  return `${n.actor.name} started following you. Follow back to message each other.`;
+}
+export function noticeHref(n: Notice) {
+  if (n.type === "friend") return `/messages?u=${n.actor.id}`;
+  if (n.type === "invite" && n.data.slug) return `/rooms/${n.data.slug}`;
+  return `/u/${n.actor.id}`;
 }
 
 function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone: (u: User) => void; guestId: string | null }) {
@@ -122,7 +220,7 @@ function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone:
   }
 
   return (
-    <Modal onClose={onClose} title="Pull up a chair.">
+    <Modal onClose={onClose} title={guestId ? "Save your account" : "Join the conversation"}>
       <div className="tabs" role="tablist">
         {!guestId && (
           <button role="tab" aria-selected={tab === "guest"} onClick={() => setTab("guest")}>Quick start</button>
@@ -155,7 +253,7 @@ function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone:
         </button>
         <p className="hint">
           {tab === "guest"
-            ? "No account needed. Sign up later to keep your name and followers on other devices."
+            ? "No email needed. Sign up later to keep your name, followers and messages on other devices."
             : "By continuing you confirm you are 18 or older."}
         </p>
       </form>
@@ -174,7 +272,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="close" /></button>
         </div>
         {children}
       </div>
@@ -182,14 +280,15 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   );
 }
 
-const HUES = [12, 38, 95, 150, 178, 205, 232, 262, 292, 328];
-export function Avatar({ user, size = 40 }: { user: { id: string; name: string }; size?: number }) {
+const HUES = [222, 262, 292, 328, 12, 32, 150, 178, 198];
+export function Avatar({ user, size = 40, online }: { user: { id: string; name: string }; size?: number; online?: boolean }) {
   let h = 0;
   for (const c of user.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const initials = user.name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
   return (
-    <span className="avatar" aria-hidden style={{ width: size, height: size, fontSize: size * 0.38, background: `hsl(${HUES[h % HUES.length]} 62% 46%)` }}>
+    <span className="avatar" aria-hidden style={{ width: size, height: size, fontSize: size * 0.38, background: `hsl(${HUES[h % HUES.length]} 58% 48%)` }}>
       {initials}
+      {online && <i className="presence" />}
     </span>
   );
 }
@@ -197,20 +296,53 @@ export function Avatar({ user, size = 40 }: { user: { id: string; name: string }
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label="DunyaTalk home">
-      <span className="logo-mark" aria-hidden><i /><i /><i /></span>
+      <span className="logo-mark" aria-hidden><i /><i /><i /><i /></span>
       DunyaTalk
     </Link>
   );
 }
 
-/** App frame used by the signed-in style pages (rooms, chat, profile). */
+/** Follow / Following / Follow back, used wherever a person is listed. */
+export function FollowButton({ person, onChange, small }: { person: { id: string; isFollowing: boolean; followsMe: boolean }; onChange: (p: Profile) => void; small?: boolean }) {
+  const { requireLogin, toast } = useApp();
+  const go = () =>
+    api<{ profile: Profile }>(`/api/users/${person.id}/follow`, { method: "POST" })
+      .then((d) => onChange(d.profile))
+      .catch((e) => toast((e as Error).message));
+  return (
+    <button className={`btn ${small ? "small" : ""} ${person.isFollowing ? "" : "primary"}`} onClick={() => requireLogin(go) && go()}>
+      {person.isFollowing ? <><Icon name="check" size={16} />Following</> : person.followsMe ? "Follow back" : "Follow"}
+    </button>
+  );
+}
+
+/** One row for a person: avatar, name, what they are doing, and actions. */
+export function PersonRow({ person, children }: { person: Person; children?: React.ReactNode }) {
+  const langs = [person.native && `Speaks ${person.native}`, person.learning && `Learning ${person.learning}`].filter(Boolean).join(", ");
+  return (
+    <li className="person-row">
+      <Link href={`/u/${person.id}`} className="person-id">
+        <Avatar user={person} size={44} online={person.online} />
+        <span>
+          <b>{person.name}</b>
+          <small>
+            {person.room ? `In "${person.room.name}"` : langs || person.country || (person.online ? "Online" : person.guest ? "Guest" : "Member")}
+          </small>
+        </span>
+      </Link>
+      <div className="person-actions">{children}</div>
+    </li>
+  );
+}
+
+/** App frame used by every page except the landing page and the live room. */
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { me, requireLogin, openLogin, logout } = useApp();
+  const { me, requireLogin, openLogin, logout, inbox } = useApp();
   const path = usePathname();
-  const item = (href: string, label: string, icon: string) => (
-    <Link href={href} className="nav-item" aria-current={path === href || (href !== "/rooms" && path.startsWith(href)) ? "page" : undefined}>
-      <span aria-hidden>{icon}</span>
-      <span>{label}</span>
+  const item = (href: string, label: string, icon: IconName, badge = 0) => (
+    <Link href={href} className="nav-item" aria-current={path === href || path.startsWith(`${href}/`) ? "page" : undefined}>
+      <span className="nav-icon"><Icon name={icon} size={22} />{badge > 0 && <b className="dot">{badge > 99 ? "99+" : badge}</b>}</span>
+      <span className="nav-label">{label}</span>
     </Link>
   );
   return (
@@ -218,18 +350,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside className="rail">
         <Logo />
         <nav aria-label="Main">
-          {item("/rooms", "Rooms", "🎙")}
-          {item("/chat", "Global chat", "💬")}
-          {me && item(`/u/${me.id}`, "Profile", "👤")}
+          {item("/rooms", "Rooms", "rooms")}
+          {item("/people", "People", "people")}
+          {item("/messages", "Messages", "chat", inbox.messages)}
+          {item("/notifications", "Activity", "bell", inbox.notifications)}
+          {item("/chat", "Lounge", "globe")}
         </nav>
         <div className="rail-foot">
           {me ? (
             <>
-              <Link href={`/u/${me.id}`} className="me-chip">
-                <Avatar user={me} size={32} />
-                <span>{me.name}</span>
+              <Link href={`/u/${me.id}`} className="me-chip" aria-current={path === `/u/${me.id}` ? "page" : undefined}>
+                <Avatar user={me} size={34} />
+                <span>
+                  <b>{me.name}</b>
+                  <small>{me.guest ? "Guest" : "View profile"}</small>
+                </span>
               </Link>
-              {me.guest && <button className="btn small" onClick={openLogin}>Save account</button>}
+              {me.guest && <button className="btn small primary" onClick={openLogin}>Save account</button>}
               <button className="btn small ghost" onClick={logout}>Log out</button>
             </>
           ) : me === null ? (
@@ -244,4 +381,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
 export function timeOf(at: number) {
   return new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+export function timeAgo(at: number) {
+  const s = Math.max(0, (Date.now() - at) / 1000);
+  if (s < 60) return "now";
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  if (s < 604800) return `${Math.floor(s / 86400)}d`;
+  return new Date(at).toLocaleDateString([], { month: "short", day: "numeric" });
 }

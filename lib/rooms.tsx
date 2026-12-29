@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, Avatar, getSocket, LANGUAGES, LEVELS, Modal, useApp, type Room } from "./app";
+import { api, Avatar, getSocket, Icon, LANGUAGES, LEVELS, Modal, useApp, type Room } from "./app";
 
 /** Live list of rooms, kept current over the socket. */
 export function useLiveRooms() {
@@ -27,30 +27,36 @@ export function RoomCard({ room }: { room: Room }) {
   const { requireLogin } = useApp();
   const full = room.participants.length >= room.max;
   const go = () => router.push(`/rooms/${room.slug}?join=1`);
+  const talking = room.participants.some((p) => p.speaking && !p.muted);
+  const extra = room.participants.length - 6;
   return (
-    <article className="room-card">
+    <article className={`room-card ${talking ? "talking" : ""}`}>
       <header>
-        <h3>{room.name}</h3>
-        <p className="meta">
-          {room.language} · {room.level}
+        <p className="chips">
+          <span className="chip accent">{room.language}</span>
+          <span className="chip">{room.level}</span>
+          {room.locked && <span className="chip"><Icon name="lock" size={14} />Locked</span>}
         </p>
+        <h3>{room.name}</h3>
         {room.topic && <p className="topic">{room.topic}</p>}
       </header>
       <ul className="faces" aria-label="People in this room">
-        {room.participants.slice(0, 8).map((p) => (
-          <li key={p.id} title={p.name}>
-            <Avatar user={p} size={44} />
+        {room.participants.slice(0, 6).map((p) => (
+          <li key={p.id} title={p.name} className={p.id === room.ownerId ? "host" : ""}>
+            <Avatar user={p} size={46} />
             <span>{p.name}</span>
           </li>
         ))}
+        {extra > 0 && <li className="more"><span className="avatar more-count">+{extra}</span><span>more</span></li>}
         {room.participants.length === 0 && <li className="empty">Nobody yet. Be the first.</li>}
       </ul>
       <footer>
         <span className="count">
-          {room.participants.length} / {room.max}
+          <Icon name="people" size={16} />
+          {room.participants.length} of {room.max}
         </span>
-        <button className="btn primary small" disabled={full} onClick={() => requireLogin(go) && go()}>
-          {full ? "Full" : "Join"}
+        <button className="btn primary small" disabled={full || room.locked} onClick={() => requireLogin(go) && go()}>
+          {room.locked ? "Locked" : full ? "Full" : "Join room"}
         </button>
       </footer>
     </article>

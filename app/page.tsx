@@ -1,28 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Logo, useApp } from "@/lib/app";
+import { Avatar, Icon, Logo, useApp } from "@/lib/app";
 import { RoomCard, useLiveRooms } from "@/lib/rooms";
 
 const STEPS = [
   ["Choose a room", "Each room shows its language, level, topic and who is inside before you step in."],
   ["Listen for a bit", "You always arrive muted. Stay quiet for as long as you like and get a feel for the conversation."],
-  ["Join the talk", "Unmute, raise your hand or drop a message in the chat. Nobody minds mistakes here."],
+  ["Join the talk", "Unmute, raise your hand or write in the chat. Nobody minds mistakes here."],
 ];
 const FEATURES = [
-  ["Voice that just works", "Real-time audio straight in the browser on phone or desktop. Nothing to install."],
-  ["See who is speaking", "A ring lights up around whoever is talking, so you can follow a busy room."],
-  ["Hosts keep order", "Room hosts can mute, remove people, hand the room over and tidy the chat."],
-  ["Chat alongside", "Every room has its own text chat, plus a global chat to find people before you talk."],
-  ["Follow good partners", "Found someone easy to talk with? Follow them and see when they are in a room."],
+  ["Voice that just works", "Real-time audio in the browser, on phone or desktop. Nothing to install."],
+  ["Private messages", "Follow someone. When they follow you back, the two of you can message privately."],
+  ["See who is speaking", "A ring lights up around whoever is talking, so a busy room stays easy to follow."],
+  ["Invite your friends", "Pull friends into the room you are in with one tap, or share the room link."],
+  ["Hosts keep order", "Hosts can mute, remove people, lock the room, hand it over and tidy the chat."],
   ["Free to use", "Opening and joining rooms costs nothing. Start as a guest in a few seconds."],
 ];
 const FAQ = [
   ["What is DunyaTalk?", "DunyaTalk is a place to practise speaking a language out loud with real people, in small live voice rooms."],
-  ["Do I need an account?", "No. Pick a display name and you are in. Create an account later if you want to keep your name and followers."],
+  ["Do I need an account?", "No. Pick a display name and you are in. Create an account later to keep your name, followers and messages."],
+  ["How do private messages work?", "Follow a person. Once they follow you back, a private conversation opens for the two of you under Messages."],
   ["Do I have to speak?", "No. You join muted and can simply listen. Speak when you feel ready."],
-  ["Can I start my own room?", "Yes. Choose a name, language, level and number of seats, then share the invite link."],
+  ["Can I start my own room?", "Yes. Choose a name, language, level and number of seats, then invite friends or share the link."],
   ["What do I need?", "A modern browser and a microphone. Headphones help avoid echo."],
+];
+// The sample room in the hero: an illustration of what a room looks like.
+const SAMPLE = [
+  { id: "amina", name: "Amina", from: "Lahore", speaks: true },
+  { id: "kenji", name: "Kenji", from: "Osaka" },
+  { id: "lucia", name: "Lucía", from: "Bogotá" },
+  { id: "omar-k", name: "Omar", from: "Cairo", speaks: true },
+  { id: "elif", name: "Elif", from: "Izmir" },
+  { id: "tomasz", name: "Tomasz", from: "Kraków" },
 ];
 
 export default function Home() {
@@ -34,18 +44,35 @@ export default function Home() {
         <Logo />
         <nav>
           <Link href="/rooms">Rooms</Link>
-          <Link href="/chat">Global chat</Link>
+          <Link href="/people">People</Link>
+          <Link href="/chat">Lounge</Link>
           {me ? <Link className="btn small" href={`/u/${me.id}`}>{me.name}</Link> : <button className="btn small" onClick={() => requireLogin()}>Log in</button>}
         </nav>
       </header>
 
       <section className="hero">
-        <p className="eyebrow">Live voice rooms</p>
-        <h1>Speak it out loud, with people who are learning too.</h1>
-        <p className="lead">DunyaTalk is free speaking practice in small live rooms. Step in muted, listen for a while, and talk when you are ready.</p>
-        <div className="row center">
-          <Link href="/rooms" className="btn primary big">Find a room</Link>
-          <a href="#how" className="btn ghost big">How it works</a>
+        <div className="hero-copy">
+          <h1>Practise speaking with the whole world.</h1>
+          <p className="lead">DunyaTalk is free live voice rooms for language learners. Step in muted, listen for a while, and talk when you are ready.</p>
+          <div className="row wrap">
+            <Link href="/rooms" className="btn primary big">Find a room</Link>
+            <a href="#how" className="btn big">How it works</a>
+          </div>
+        </div>
+        <div className="hero-stage" aria-label="Example of a live room">
+          <header>
+            <p className="chips"><span className="chip accent">English</span><span className="chip">Intermediate</span><span className="chip">6 of 8 seats</span></p>
+            <h2>Coffee and small talk</h2>
+          </header>
+          <ul className="hero-seats">
+            {SAMPLE.map((p) => (
+              <li key={p.id} className={p.speaks ? "speaks" : ""}>
+                <span className="seat-face"><Avatar user={p} size={68} /></span>
+                {p.name}
+                <small>{p.from}</small>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -56,7 +83,7 @@ export default function Home() {
         ) : (
           <p className="sub">{rooms ? "No rooms are open at the moment. Yours could be the first." : "Checking rooms…"}</p>
         )}
-        <Link href="/rooms" className="link">See all rooms →</Link>
+        <div><Link href="/rooms" className="btn"><Icon name="rooms" size={18} />See all rooms</Link></div>
       </section>
 
       <section className="band" id="how">
@@ -79,13 +106,15 @@ export default function Home() {
 
       <section className="band narrow">
         <h2>Questions</h2>
-        {FAQ.map(([q, a]) => (
-          <details key={q}><summary>{q}</summary><p>{a}</p></details>
-        ))}
+        <div>
+          {FAQ.map(([q, a]) => (
+            <details key={q}><summary>{q}</summary><p>{a}</p></details>
+          ))}
+        </div>
       </section>
 
       <section className="band cta">
-        <h2>Your next conversation is a click away.</h2>
+        <h2>Your next conversation is one click away.</h2>
         <Link href="/rooms" className="btn primary big">Find a room</Link>
       </section>
 

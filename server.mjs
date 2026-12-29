@@ -32,7 +32,28 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS global_messages (
     id TEXT PRIMARY KEY, user_id TEXT NOT NULL, text TEXT NOT NULL, created INTEGER NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS blocks (
+    blocker TEXT NOT NULL, blocked TEXT NOT NULL, created INTEGER NOT NULL,
+    PRIMARY KEY (blocker, blocked)
+  );
+  CREATE TABLE IF NOT EXISTS dms (
+    id TEXT PRIMARY KEY, pair TEXT NOT NULL, sender TEXT NOT NULL, recipient TEXT NOT NULL,
+    text TEXT NOT NULL, created INTEGER NOT NULL, read INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS dms_pair ON dms (pair, created);
+  CREATE INDEX IF NOT EXISTS dms_unread ON dms (recipient, read);
+  CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY, user_id TEXT NOT NULL, type TEXT NOT NULL, actor TEXT NOT NULL,
+    data TEXT DEFAULT '', created INTEGER NOT NULL, read INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created);
 `)
+// Columns added after the first release.
+for (const col of ["native TEXT DEFAULT ''", "learning TEXT DEFAULT ''", 'last_seen INTEGER DEFAULT 0']) {
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN ${col}`)
+  } catch {}
+}
 
 const secretFile = path.join(dataDir, 'secret')
 if (!fs.existsSync(secretFile)) fs.writeFileSync(secretFile, crypto.randomBytes(32).toString('hex'))
@@ -70,14 +91,38 @@ function checkPassword(password, stored) {
   return a.length === b.length && crypto.timingSafeEqual(a, b)
 }
 
-const qUser = db.prepare('SELECT id, name, email, country, bio, created FROM users WHERE id = ?')
+const USER_COLS = 'id, name, email, country, bio, native, learning, last_seen, created'
+const qUser = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id = ?`)
 const qFollowers = db.prepare('SELECT COUNT(*) AS n FROM follows WHERE followee = ?')
 const qFollowing = db.prepare('SELECT COUNT(*) AS n FROM follows WHERE follower = ?')
 const qIsFollowing = db.prepare('SELECT 1 AS x FROM follows WHERE follower = ? AND followee = ?')
 
+const qBlock = db.prepare('SELECT 1 AS x FROM blocks WHERE blocker = ? AND blocked = ?')
+const isFollowing = (a, b) => !!qIsFollowing.get(a, b)
+const isFriend = (a, b) => isFollowing(a, b) && isFollowing(b, a)
+const blockedEither = (a, b) => !!qBlock.get(a, b) || !!qBlock.get(b, a)
+const pairOf = (a, b) => [a, b].sort().join(':')
+
+// Who is connected right now: user id -> number of open sockets.
+const online = new Map()
+const isOnline = (id) => online.has(id)
+
 function publicUser(u) {
   if (!u) return null
-  return { id: u.id, name: u.name, country: u.country || '', bio: u.bio || '', guest: !u.email, created: u.created }
+  return {
+    id: u.id, name: u.name, country: u.country || '', bio: u.bio || '',
+    native: u.native || '', learning: u.learning || '', guest: !u.email, created: u.created,
+  }
+}
+/** A user as shown in lists: adds presence and how the viewer relates to them. */
+function person(u, viewerId) {
+  return {
+    ...publicUser(u),
+    online: isOnline(u.id),
+    room: currentRoomOf(u.id),
+    isFollowing: viewerId ? isFollowing(viewerId, u.id) : false,
+    followsMe: viewerId ? isFollowing(u.id, viewerId) : false,
+  }
 }
 function userFromCookie(cookieHeader) {
   const id = unsign(parseCookies(cookieHeader).tk)
@@ -88,10 +133,36 @@ function profile(u, viewerId) {
     ...publicUser(u),
     followers: qFollowers.get(u.id).n,
     following: qFollowing.get(u.id).n,
-    isFollowing: viewerId ? !!qIsFollowing.get(viewerId, u.id) : false,
+    isFollowing: viewerId ? isFollowing(viewerId, u.id) : false,
+    followsMe: viewerId ? isFollowing(u.id, viewerId) : false,
+    blocked: viewerId ? !!qBlock.get(viewerId, u.id) : false,
+    canMessage: viewerId ? viewerId !== u.id && isFriend(viewerId, u.id) && !blockedEither(viewerId, u.id) : false,
+    online: isOnline(u.id),
+    lastSeen: u.last_seen || 0,
     room: currentRoomOf(u.id),
   }
 }
+
+// ---------- inbox: notifications and direct messages ----------
+const qUnreadDm = db.prepare('SELECT COUNT(*) AS n FROM dms WHERE recipient = ? AND read = 0')
+const qUnreadNote = db.prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND read = 0')
+const inboxCounts = (id) => ({ messages: qUnreadDm.get(id).n, notifications: qUnreadNote.get(id).n })
+let io = null
+const toUser = (id, event, payload) => io?.to(`user:${id}`).emit(event, payload)
+const pushInbox = (id) => toUser(id, 'inbox', inboxCounts(id))
+
+function notify(userId, type, actor, data = {}) {
+  if (userId === actor.id || blockedEither(userId, actor.id)) return
+  const note = { id: uid(), type, actor: publicUser(actor), data, at: Date.now(), read: false }
+  db.prepare('INSERT INTO notifications (id, user_id, type, actor, data, created) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(note.id, userId, type, actor.id, JSON.stringify(data), note.at)
+  // Keep the list short.
+  db.prepare(`DELETE FROM notifications WHERE user_id = ? AND id NOT IN
+              (SELECT id FROM notifications WHERE user_id = ? ORDER BY created DESC LIMIT 100)`).run(userId, userId)
+  toUser(userId, 'notify', note)
+  pushInbox(userId)
+}
+const dmRow = (r) => ({ id: r.id, from: r.sender, to: r.recipient, text: r.text, at: r.created, read: !!r.read })
 
 // ---------- live rooms (in memory) ----------
 const ADJ = ['brisk', 'calm', 'bright', 'merry', 'quiet', 'bold', 'sunny', 'witty', 'gentle', 'keen', 'lively', 'mellow']
@@ -104,7 +175,7 @@ const EMPTY_ROOM_TTL = 60_000
 function publicRoom(r) {
   return {
     slug: r.slug, name: r.name, language: r.language, level: r.level, topic: r.topic,
-    max: r.max, ownerId: r.ownerId, createdAt: r.createdAt,
+    max: r.max, ownerId: r.ownerId, createdAt: r.createdAt, locked: r.locked,
     participants: [...r.participants.values()].map((p) => ({
       ...p.user, muted: p.muted, hand: p.hand, speaking: p.speaking, joinedAt: p.joinedAt,
     })),
@@ -129,6 +200,7 @@ function createRoom(owner, body) {
     createdAt: Date.now(),
     participants: new Map(),
     messages: [],
+    locked: false,
     banned: new Set(),
     emptyTimer: null,
   }
@@ -225,7 +297,8 @@ async function api(req, res, url) {
     const b = await readJson(req)
     const name = clean(b.name, 24)
     if (name.length < 2) return send(res, 400, { error: 'Pick a name with at least 2 characters.' })
-    db.prepare('UPDATE users SET name = ?, country = ?, bio = ? WHERE id = ?').run(name, clean(b.country, 40), clean(b.bio, 200), me.id)
+    db.prepare('UPDATE users SET name = ?, country = ?, bio = ?, native = ?, learning = ? WHERE id = ?')
+      .run(name, clean(b.country, 40), clean(b.bio, 200), clean(b.native, 30), clean(b.learning, 30), me.id)
     return send(res, 200, { user: publicUser(qUser.get(me.id)) })
   }
 
@@ -252,9 +325,105 @@ async function api(req, res, url) {
     if (!me) return send(res, 401, { error: 'Log in to follow people.' })
     const u = qUser.get(match[1])
     if (!u || u.id === me.id) return send(res, 400, { error: 'You cannot follow this user.' })
-    if (qIsFollowing.get(me.id, u.id)) db.prepare('DELETE FROM follows WHERE follower = ? AND followee = ?').run(me.id, u.id)
-    else db.prepare('INSERT INTO follows (follower, followee, created) VALUES (?, ?, ?)').run(me.id, u.id, Date.now())
+    if (isFollowing(me.id, u.id)) db.prepare('DELETE FROM follows WHERE follower = ? AND followee = ?').run(me.id, u.id)
+    else {
+      if (blockedEither(me.id, u.id)) return send(res, 403, { error: 'You cannot follow this user.' })
+      db.prepare('INSERT INTO follows (follower, followee, created) VALUES (?, ?, ?)').run(me.id, u.id, Date.now())
+      notify(u.id, isFollowing(u.id, me.id) ? 'friend' : 'follow', me)
+    }
     return send(res, 200, { profile: profile(u, me.id) })
+  }
+  match = p.match(/^\/api\/users\/([\w-]+)\/(followers|following)$/)
+  if (match && m === 'GET') {
+    const [a, b] = match[2] === 'followers' ? ['follower', 'followee'] : ['followee', 'follower']
+    const rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id IN (SELECT ${a} FROM follows WHERE ${b} = ?) LIMIT 200`).all(match[1])
+    return send(res, 200, { people: rows.map((u) => person(u, me?.id)) })
+  }
+  match = p.match(/^\/api\/users\/([\w-]+)\/block$/)
+  if (match && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    const u = qUser.get(match[1])
+    if (!u || u.id === me.id) return send(res, 400, { error: 'You cannot block this user.' })
+    if (qBlock.get(me.id, u.id)) db.prepare('DELETE FROM blocks WHERE blocker = ? AND blocked = ?').run(me.id, u.id)
+    else {
+      db.prepare('INSERT INTO blocks (blocker, blocked, created) VALUES (?, ?, ?)').run(me.id, u.id, Date.now())
+      db.prepare('DELETE FROM follows WHERE (follower = ? AND followee = ?) OR (follower = ? AND followee = ?)').run(me.id, u.id, u.id, me.id)
+    }
+    return send(res, 200, { profile: profile(u, me.id) })
+  }
+
+  // People: search by name, or (with no search) whoever is online now, then newest members.
+  if (p === '/api/people' && m === 'GET') {
+    const q = clean(url.searchParams.get('q'), 40)
+    let rows
+    if (q) {
+      rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE name LIKE ? ESCAPE '!' ORDER BY (email IS NULL), created DESC LIMIT 60`)
+        .all(`%${q.replace(/[!%_]/g, '!$&')}%`)
+    } else {
+      const ids = [...online.keys()].slice(0, 60)
+      rows = ids.map((id) => qUser.get(id)).filter(Boolean)
+      if (rows.length < 30) {
+        const have = new Set(ids)
+        rows.push(...db.prepare(`SELECT ${USER_COLS} FROM users WHERE email IS NOT NULL ORDER BY created DESC LIMIT 40`).all().filter((u) => !have.has(u.id)))
+      }
+    }
+    const people = rows.filter((u) => u.id !== me?.id && !(me && blockedEither(me.id, u.id))).slice(0, 60).map((u) => person(u, me?.id))
+    return send(res, 200, { people })
+  }
+
+  // Everything below belongs to the signed-in user.
+  if (p === '/api/inbox' && m === 'GET') return send(res, 200, me ? inboxCounts(me.id) : { messages: 0, notifications: 0 })
+  if (p === '/api/friends' && m === 'GET') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    const rows = db.prepare(`SELECT ${USER_COLS} FROM users WHERE id IN (SELECT followee FROM follows WHERE follower = ?)
+                             AND id IN (SELECT follower FROM follows WHERE followee = ?) LIMIT 300`).all(me.id, me.id)
+    return send(res, 200, { people: rows.map((u) => person(u, me.id)).sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name)) })
+  }
+  if (p === '/api/notifications' && m === 'GET') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    const rows = db.prepare('SELECT * FROM notifications WHERE user_id = ? ORDER BY created DESC LIMIT 60').all(me.id)
+    const items = rows.map((r) => {
+      const actor = qUser.get(r.actor)
+      let data = {}
+      try {
+        data = JSON.parse(r.data || '{}')
+      } catch {}
+      return actor && { id: r.id, type: r.type, actor: person(actor, me.id), data, at: r.created, read: !!r.read }
+    }).filter(Boolean)
+    return send(res, 200, { items })
+  }
+  if (p === '/api/notifications/read' && m === 'POST') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    db.prepare('UPDATE notifications SET read = 1 WHERE user_id = ? AND read = 0').run(me.id)
+    pushInbox(me.id)
+    return send(res, 200, inboxCounts(me.id))
+  }
+  if (p === '/api/dm' && m === 'GET') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    const rows = db.prepare('SELECT * FROM dms WHERE sender = ? OR recipient = ? ORDER BY created DESC LIMIT 2000').all(me.id, me.id)
+    const seen = new Map()
+    for (const r of rows) {
+      const other = r.sender === me.id ? r.recipient : r.sender
+      if (!seen.has(other)) seen.set(other, { last: dmRow(r), unread: 0 })
+      if (r.recipient === me.id && !r.read) seen.get(other).unread++
+    }
+    const conversations = [...seen].map(([id, c]) => {
+      const u = qUser.get(id)
+      return u && { peer: person(u, me.id), last: c.last, unread: c.unread, canMessage: isFriend(me.id, id) && !blockedEither(me.id, id) }
+    }).filter(Boolean)
+    return send(res, 200, { conversations })
+  }
+  match = p.match(/^\/api\/dm\/([\w-]+)$/)
+  if (match && m === 'GET') {
+    if (!me) return send(res, 401, { error: 'Log in first.' })
+    const u = qUser.get(match[1])
+    if (!u || u.id === me.id) return send(res, 404, { error: 'User not found.' })
+    const messages = db.prepare('SELECT * FROM dms WHERE pair = ? ORDER BY created DESC LIMIT 200').all(pairOf(me.id, u.id)).reverse().map(dmRow)
+    if (db.prepare('UPDATE dms SET read = 1 WHERE recipient = ? AND sender = ? AND read = 0').run(me.id, u.id).changes) {
+      pushInbox(me.id)
+      toUser(u.id, 'dm:read', { by: me.id })
+    }
+    return send(res, 200, { peer: profile(u, me.id), messages })
   }
   return send(res, 404, { error: 'Not found.' })
 }
@@ -279,7 +448,7 @@ server.on('upgrade', (req, socket, head) => {
 })
 
 // ---------- realtime ----------
-const io = new Server(server, { destroyUpgrade: false, maxHttpBufferSize: 100_000 })
+io = new Server(server, { destroyUpgrade: false, maxHttpBufferSize: 100_000 })
 
 let lobbyTimer = null
 function pushLobby() {
@@ -327,6 +496,10 @@ io.on('connection', (socket) => {
   const u = userFromCookie(socket.handshake.headers.cookie)
   socket.data.user = publicUser(u)
   socket.data.rate = {}
+  if (u) {
+    socket.join(`user:${u.id}`)
+    online.set(u.id, (online.get(u.id) || 0) + 1)
+  }
   const roomOf = () => (socket.data.slug ? rooms.get(socket.data.slug) : null)
   const meIn = (room) => room?.participants.get(socket.data.user?.id)
 
@@ -344,6 +517,7 @@ io.on('connection', (socket) => {
     if (!room) return ack({ error: 'This room has ended.' })
     if (room.banned.has(me.id)) return ack({ error: 'The host removed you from this room.' })
     const existing = room.participants.get(me.id)
+    if (!existing && room.locked && room.ownerId !== me.id) return ack({ error: 'The host locked this room. Nobody new can join right now.' })
     if (!existing && room.participants.size >= room.max) return ack({ error: 'This room is full.' })
     if (socket.data.slug && socket.data.slug !== room.slug) leaveRoom(socket)
     if (existing && existing.socketId !== socket.id) {
@@ -433,6 +607,7 @@ io.on('connection', (socket) => {
     if (LEVELS.includes(b.level)) room.level = b.level
     const max = parseInt(b.max, 10)
     if (max) room.max = Math.min(25, Math.max(room.participants.size, 2, max))
+    if (typeof b.locked === 'boolean') room.locked = b.locked
     pushRoom(room)
   }))
   socket.on('host:mute', asHost((room, { userId }) => {
@@ -464,6 +639,53 @@ io.on('connection', (socket) => {
     io.to(`room:${room.slug}`).emit('room:chat:deleted', { id })
   }))
 
+  // Invite a friend into the room you are in.
+  socket.on('room:invite', ({ userId } = {}, ack) => {
+    const room = roomOf()
+    const me = socket.data.user
+    const reply = typeof ack === 'function' ? ack : () => {}
+    if (!meIn(room)) return reply({ error: 'Join the room first.' })
+    const target = qUser.get(String(userId))
+    if (!target || !isFriend(me.id, target.id)) return reply({ error: 'You can invite people once you follow each other.' })
+    if (room.participants.has(target.id)) return reply({ error: `${target.name} is already here.` })
+    if (!allow(socket, 'invite', 6, 30_000)) return reply({ error: 'You are sending invites too fast.' })
+    notify(target.id, 'invite', me, { slug: room.slug, name: room.name })
+    reply({ ok: true })
+  })
+
+  // Direct messages: only between two people who follow each other.
+  socket.on('dm:send', ({ to, text } = {}, ack) => {
+    const me = socket.data.user
+    const reply = typeof ack === 'function' ? ack : () => {}
+    const body = clean(text, 1000)
+    if (!me) return reply({ error: 'Log in first.' })
+    const target = qUser.get(String(to))
+    if (!target || target.id === me.id || !body) return reply({ error: 'Message could not be sent.' })
+    if (blockedEither(me.id, target.id)) return reply({ error: 'You cannot message this person.' })
+    if (!isFriend(me.id, target.id)) return reply({ error: 'You can message each other once you both follow each other.' })
+    if (!allow(socket, 'dm', 12, 10_000)) return reply({ error: 'You are sending messages too fast.' })
+    const msg = { id: uid(), from: me.id, to: target.id, text: body, at: Date.now(), read: false }
+    db.prepare('INSERT INTO dms (id, pair, sender, recipient, text, created) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(msg.id, pairOf(me.id, target.id), me.id, target.id, body, msg.at)
+    const payload = { message: msg, user: publicUser(qUser.get(me.id)) || me }
+    toUser(target.id, 'dm:message', payload)
+    socket.to(`user:${me.id}`).emit('dm:message', payload) // my other tabs
+    pushInbox(target.id)
+    reply({ message: msg })
+  })
+  socket.on('dm:read', ({ from } = {}) => {
+    const me = socket.data.user
+    if (!me || !from) return
+    if (db.prepare('UPDATE dms SET read = 1 WHERE recipient = ? AND sender = ? AND read = 0').run(me.id, String(from)).changes) {
+      pushInbox(me.id)
+      toUser(String(from), 'dm:read', { by: me.id })
+    }
+  })
+  socket.on('dm:typing', ({ to } = {}) => {
+    const me = socket.data.user
+    if (me && to && allow(socket, 'dmtyping', 3, 3000) && isFriend(me.id, String(to))) toUser(String(to), 'dm:typing', { from: me.id })
+  })
+
   // Global chat.
   socket.on('global:subscribe', (_, ack) => {
     socket.join('global')
@@ -491,7 +713,16 @@ io.on('connection', (socket) => {
   })
 
   socket.on('disconnecting', () => leaveRoom(socket))
-  socket.on('disconnect', () => pushOnline())
+  socket.on('disconnect', () => {
+    pushOnline()
+    if (!u) return
+    const left = (online.get(u.id) || 1) - 1
+    if (left > 0) online.set(u.id, left)
+    else {
+      online.delete(u.id)
+      db.prepare('UPDATE users SET last_seen = ? WHERE id = ?').run(Date.now(), u.id)
+    }
+  })
 })
 
 server.listen(port, () => console.log(`> DunyaTalk ready on http://localhost:${port} (${dev ? 'development' : 'production'})`))
