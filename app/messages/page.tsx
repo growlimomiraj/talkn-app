@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { api, Avatar, getSocket, Icon, Shell, timeAgo, timeOf, useApp, type DirectMessage, type Person, type Profile, type User } from "@/lib/app";
+import { api, Avatar, getSocket, Icon, Shell, timeAgo, timeOf, track, useApp, type DirectMessage, type Person, type Profile, type User } from "@/lib/app";
 
 type Conversation = { peer: Person; last: DirectMessage | null; unread: number; canMessage: boolean };
 
@@ -173,6 +173,7 @@ function Thread({ peerId, me, onBack }: { peerId: string; me: User; onBack: () =
         return;
       }
       const sent = ack.message;
+      track("send_private_message");
       setMessages((l) => (l.some((m) => m.id === sent.id) ? l : [...l, sent]));
     });
   }

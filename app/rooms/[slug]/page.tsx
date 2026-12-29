@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, Modal, PersonRow, useApp, type Message, type Participant, type Person, type Profile, type Room } from "@/lib/app";
+import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, Modal, PersonRow, track, useApp, type Message, type Participant, type Person, type Profile, type Room } from "@/lib/app";
 import { ChatPanel } from "@/lib/chat";
 import { Voice } from "@/lib/voice";
 
@@ -83,6 +83,7 @@ export default function RoomPage() {
       });
       voice.current = v;
       joinedRef.current = true;
+      track("join_room", { language: ack.room.language, level: ack.room.level, people: ack.room.participants.length });
       setRoom(ack.room);
       setMessages(ack.messages || []);
       setJoined(true);
@@ -429,6 +430,7 @@ function InviteModal({ room, onClose, flash }: { room: Room; onClose: () => void
   const invite = (p: Person) =>
     getSocket().emit("room:invite", { userId: p.id }, (ack: { error?: string }) => {
       if (ack.error) return flash(ack.error);
+      track("invite_friend");
       setSent((s) => new Set(s).add(p.id));
     });
   const list = (friends || []).filter((p) => !here.has(p.id));

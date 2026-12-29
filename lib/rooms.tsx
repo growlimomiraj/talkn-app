@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, Avatar, getSocket, Icon, LANGUAGES, LEVELS, Modal, useApp, type Room } from "./app";
+import { api, Avatar, getSocket, Icon, LANGUAGES, LEVELS, Modal, track, useApp, type Room } from "./app";
 
 /** Live list of rooms, kept current over the socket. */
 export function useLiveRooms() {
@@ -75,6 +75,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       const d = await api<{ room: Room }>("/api/rooms", { method: "POST", body: form });
+      track("create_room", { language: d.room.language, level: d.room.level });
       router.push(`/rooms/${d.room.slug}?join=1`);
     } catch (err) {
       setError((err as Error).message);

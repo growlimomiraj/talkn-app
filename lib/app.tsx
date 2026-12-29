@@ -46,6 +46,13 @@ function refreshSocket() {
   if (socket) socket.disconnect().connect();
 }
 
+/** Report something a person did to Google Tag Manager (no-op when analytics are off). Never pass names, emails or message text. */
+export function track(event: string, params: Record<string, string | number | boolean> = {}) {
+  if (typeof window === "undefined") return;
+  const w = window as unknown as { dataLayer?: object[] };
+  (w.dataLayer ||= []).push({ event, ...params });
+}
+
 // ---------- icons ----------
 const ICONS = {
   rooms: "M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4",
@@ -211,6 +218,7 @@ function LoginModal({ onClose, onDone, guestId }: { onClose: () => void; onDone:
     setError("");
     try {
       const d = await api<{ user: User }>(`/api/auth/${tab}`, { method: "POST", body: { name, email, password } });
+      track(tab === "login" ? "login" : "sign_up", { method: tab === "guest" ? "guest" : "email" });
       onDone(d.user);
     } catch (err) {
       setError((err as Error).message);
@@ -307,7 +315,10 @@ export function FollowButton({ person, onChange, small }: { person: { id: string
   const { requireLogin, toast } = useApp();
   const go = () =>
     api<{ profile: Profile }>(`/api/users/${person.id}/follow`, { method: "POST" })
-      .then((d) => onChange(d.profile))
+      .then((d) => {
+        if (d.profile.isFollowing) track(d.profile.followsMe ? "follow_back" : "follow");
+        onChange(d.profile);
+      })
       .catch((e) => toast((e as Error).message));
   return (
     <button className={`btn ${small ? "small" : ""} ${person.isFollowing ? "" : "primary"}`} onClick={() => requireLogin(go) && go()}>
