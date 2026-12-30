@@ -10,7 +10,7 @@ import { LegalLinks } from "./legal";
 export type User = {
   id: string; name: string; country: string; bio: string; native: string; learning: string;
   guest: boolean; created: number; email?: string | null; admin?: boolean;
-  /** True for Dunya and Tanisha, the AI practice partners. */
+  /** True for Maya and Lily, the AI practice partners. */
   ai?: boolean;
 };
 export type RoomRef = { slug: string; name: string };

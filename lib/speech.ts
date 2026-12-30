@@ -8,7 +8,7 @@ const CODES: Record<string, string> = {
 };
 const codeOf = (language: string) => CODES[language] || "en-US";
 
-/** Voices that sound like a woman come first, so Dunya and Tanisha each get a fitting one. */
+/** Voices that sound like a woman come first, so Maya and Lily each get a fitting one. */
 function voicesFor(code: string): SpeechSynthesisVoice[] {
   const start = code.slice(0, 2).toLowerCase();
   const womanly = /female|woman|zira|aria|jenny|samantha|karen|moira|tessa|susan|hazel|sonia|libby|google/i;
@@ -24,7 +24,7 @@ export function sayAloud(text: string, language: string, speakerId: string, onTa
   const code = codeOf(language);
   const line = new SpeechSynthesisUtterance(text);
   line.lang = code;
-  const second = speakerId === "ai-tanisha";
+  const second = speakerId === "ai-lily";
   const voices = voicesFor(code);
   if (voices.length) line.voice = voices[second ? Math.min(1, voices.length - 1) : 0];
   // With a single voice on the device, pitch still tells the two apart.
@@ -82,7 +82,7 @@ function listenAgain() {
       handlers.onStop("Microphone is blocked. Allow it in your browser's site settings, or type in the chat.");
     } else if (e.error === "audio-capture") {
       stopListening();
-      handlers.onStop("No microphone was found. You can type to Dunya and Tanisha in the chat.");
+      handlers.onStop("No microphone was found. You can type to Maya and Lily in the chat.");
     }
   };
   // The browser stops after each sentence or a few quiet seconds; keep going until switched off.

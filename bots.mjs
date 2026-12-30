@@ -1,4 +1,4 @@
-// Dunya and Tanisha: AI practice partners who sit in every room and answer when spoken to.
+// Maya and Lily: AI practice partners who sit in every room and answer when spoken to.
 // They are switched off unless ANTHROPIC_API_KEY is set, and they are always labelled as AI.
 import Anthropic from '@anthropic-ai/sdk'
 
@@ -11,12 +11,12 @@ const withFallback = !MODEL.includes('haiku')
 const profile = { country: '', native: '', learning: '', guest: false, created: 0, ai: true }
 const BOTS = [
   {
-    ...profile, id: 'ai-dunya', name: 'Dunya', heard: 'dunya|dunia|duniya|donya|dounia',
+    ...profile, id: 'ai-maya', name: 'Maya', heard: 'maya|maia|mya|mayah|maja',
     bio: 'AI practice partner. Ask me anything, or just chat.',
     persona: 'You are warm, calm and curious. You love hearing about places, food, daily life and how things are done in different countries, and you ask gentle follow-up questions.',
   },
   {
-    ...profile, id: 'ai-tanisha', name: 'Tanisha', heard: 'tanisha|tanesha|tanisa|anisha|danisha|tanisia',
+    ...profile, id: 'ai-lily', name: 'Lily', heard: 'lily|lilly|lili|lillie|lilli',
     bio: 'AI practice partner. I like music, films and a good joke.',
     persona: 'You are upbeat, playful and quick to laugh. You love music, films, sport and games, you tease kindly, and you cheer people on when they try something hard.',
   },
@@ -71,7 +71,7 @@ export async function botReply(bot, room) {
     : await client.messages.create(request)
   if (response.stop_reason === 'refusal') return 'Let us talk about something else. What did you do today?'
   const text = response.content.filter((b) => b.type === 'text').map((b) => b.text).join(' ')
-  return text.replace(/^\s*"?(?:Dunya|Tanisha)(?: \(AI\))?:\s*/i, '').replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 500) || null
+  return text.replace(/^\s*"?(?:Maya|Lily)(?: \(AI\))?:\s*/i, '').replace(/[*_#`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 500) || null
 }
 
 export { Anthropic }

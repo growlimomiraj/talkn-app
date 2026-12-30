@@ -789,7 +789,7 @@ function allow(socket, key, limit, windowMs) {
 
 // ---------- AI practice partners ----------
 const BOT_DAILY = parseInt(process.env.BOT_DAILY_LIMIT || '2000', 10) // replies a day across the whole site
-/** Let Dunya or Tanisha answer the message that was just posted, within the spending limits. */
+/** Let Maya or Lily answer the message that was just posted, within the spending limits. */
 function botTurn(room, msg, asked, socket) {
   if (!botsOn || room.aiOff) return
   const bot = chooseBot(msg.text, room, asked, room.participants.size === 1)

@@ -255,7 +255,7 @@ export default function RoomPage() {
       flash("The AI partners are listening. Speak, and press AI again to stop.");
     } else {
       setChatOpen(true);
-      flash("Type your message to Dunya or Tanisha in the chat. Speaking to them works in Chrome and Edge.");
+      flash("Type your message to Maya or Lily in the chat. Speaking to them works in Chrome and Edge.");
     }
   }
   function leave() {
@@ -480,7 +480,7 @@ function SettingsModal({ room, onClose }: { room: Room; onClose: () => void }) {
         {room.ai != null && (
           <label className="check">
             <input type="checkbox" checked={form.ai} onChange={(e) => set("ai", e.target.checked)} />
-            <span>AI practice partners<small>Dunya and Tanisha answer when someone talks to them.</small></span>
+            <span>AI practice partners<small>Maya and Lily answer when someone talks to them.</small></span>
           </label>
         )}
         <button className="btn primary">Save settings</button>
