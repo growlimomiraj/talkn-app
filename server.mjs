@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Server } from 'socket.io'
+import { Anthropic, BOT_USERS, botReply, botsOn, chooseBot } from './bots.mjs'
 
 // `npm start` passes --prod; NODE_ENV must be set before Next.js loads.
 if (process.argv.includes('--prod')) process.env.NODE_ENV = 'production'
@@ -295,6 +296,8 @@ function publicRoom(r) {
   return {
     slug: r.slug, name: r.name, language: r.language, level: r.level, topic: r.topic,
     max: r.max, ownerId: r.ownerId, createdAt: r.createdAt, locked: r.locked,
+    // The AI practice partners sit beside the people; they never take a seat or join the call.
+    ai: botsOn ? !r.aiOff : null, bots: botsOn && !r.aiOff ? BOT_USERS : [],
     participants: [...r.participants.values()].map((p) => ({
       ...p.user, muted: p.muted, hand: p.hand, speaking: p.speaking, joinedAt: p.joinedAt,
     })),
@@ -784,6 +787,40 @@ function allow(socket, key, limit, windowMs) {
   return true
 }
 
+// ---------- AI practice partners ----------
+const BOT_DAILY = parseInt(process.env.BOT_DAILY_LIMIT || '2000', 10) // replies a day across the whole site
+/** Let Maya or Lily answer the message that was just posted, within the spending limits. */
+function botTurn(room, msg, asked, socket) {
+  if (!botsOn || room.aiOff) return
+  const bot = chooseBot(msg.text, room, asked, room.participants.size === 1)
+  if (!bot || room.botBusy) return
+  const who = msg.user.id
+  if (!hit(`ai:${who}`, 60, 10 * MIN) || !hit(`aiday:${who}`, 400, 24 * 60 * MIN) || !hit('ai:all', BOT_DAILY, 24 * 60 * MIN)) {
+    return socket.emit('room:notice', `${bot.name} needs a short break. Try again in a few minutes.`)
+  }
+  room.botBusy = true
+  room.lastBot = bot.id
+  const channel = `room:${room.slug}`
+  const user = BOT_USERS.find((b) => b.id === bot.id)
+  io.to(channel).emit('room:typing', { userId: user.id, name: user.name })
+  botReply(bot, room)
+    .then((text) => {
+      if (!text || rooms.get(room.slug) !== room || room.aiOff) return
+      const reply = { id: uid(), user, text, at: Date.now() }
+      room.messages.push(reply)
+      if (room.messages.length > 200) room.messages.shift()
+      io.to(channel).emit('room:chat', reply)
+    })
+    .catch((err) => {
+      if (err instanceof Anthropic.AuthenticationError) console.error('AI partners: the Anthropic API key was rejected.')
+      else if (err instanceof Anthropic.RateLimitError) console.error('AI partners: rate limited by the Anthropic API.')
+      else if (err instanceof Anthropic.APIError) console.error(`AI partners: API error ${err.status}: ${err.message}`)
+      else console.error(`AI partners: ${err.message}`)
+      socket.emit('room:notice', `${bot.name} could not answer just now.`)
+    })
+    .finally(() => { room.botBusy = false })
+}
+
 function leaveRoom(socket, reason) {
   const slug = socket.data.slug
   if (!slug) return
@@ -905,7 +942,7 @@ io.on('connection', (socket) => {
     if (!meIn(room) || !allow(socket, 'react', 8, 5000)) return
     io.to(`room:${room.slug}`).emit('room:reaction', { userId: socket.data.user.id, emoji: clean(emoji, 8) })
   })
-  socket.on('room:chat', ({ text } = {}) => {
+  socket.on('room:chat', ({ text, ai } = {}) => {
     const room = roomOf()
     const p = meIn(room)
     const body = clean(text, 500)
@@ -915,6 +952,7 @@ io.on('connection', (socket) => {
     room.messages.push(msg)
     if (room.messages.length > 200) room.messages.shift()
     io.to(`room:${room.slug}`).emit('room:chat', msg)
+    botTurn(room, msg, ai === true || typeof ai === 'string' ? ai : false, socket)
   })
   socket.on('room:typing', () => {
     const room = roomOf()
@@ -935,6 +973,7 @@ io.on('connection', (socket) => {
     const max = parseInt(b.max, 10)
     if (max) room.max = Math.min(MAX_SEATS, Math.max(room.participants.size, 2, max))
     if (typeof b.locked === 'boolean') room.locked = b.locked
+    if (typeof b.ai === 'boolean') room.aiOff = !b.ai
     pushRoom(room)
   }))
   socket.on('host:mute', asHost((room, { userId }) => {

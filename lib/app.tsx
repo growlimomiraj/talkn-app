@@ -10,6 +10,8 @@ import { LegalLinks } from "./legal";
 export type User = {
   id: string; name: string; country: string; bio: string; native: string; learning: string;
   guest: boolean; created: number; email?: string | null; admin?: boolean;
+  /** True for Maya and Lily, the AI practice partners. */
+  ai?: boolean;
 };
 export type RoomRef = { slug: string; name: string };
 /** A user in a list, with presence and how you relate to them. */
@@ -18,6 +20,8 @@ export type Participant = User & { muted: boolean; hand: boolean; speaking: bool
 export type Room = {
   slug: string; name: string; language: string; level: string; topic: string;
   max: number; ownerId: string; createdAt: number; locked: boolean; participants: Participant[];
+  /** AI partners: on, off, or null when this site has none. */
+  ai?: boolean | null; bots?: User[];
 };
 export type Message = { id: string; text: string; at: number; user: User };
 export type Profile = Person & { followers: number; following: number; blocked: boolean; canMessage: boolean; lastSeen: number; banned?: boolean };
@@ -359,8 +363,7 @@ export function Avatar({ user, size = 40, online }: { user: { id: string; name: 
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label="DunyaTalk home">
-      <span className="logo-mark" aria-hidden><i /><i /><i /><i /></span>
-      DunyaTalk
+      <span className="logo-art" aria-hidden />
     </Link>
   );
 }

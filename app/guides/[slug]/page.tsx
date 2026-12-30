@@ -18,7 +18,7 @@ export default async function GuidePage({ params }: Props) {
   const g = guide((await params).slug);
   if (!g) notFound();
   const url = `${SITE}/guides/${g.slug}`;
-  const publisher = { "@type": "Organization", name: "DunyaTalk", url: SITE };
+  const publisher = { "@type": "Organization", name: "DunyaTalk", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/brand/icon-512.png` } };
   const data = [
     { "@context": "https://schema.org", "@type": "Article", headline: g.heading, description: g.description, image: `${SITE}/opengraph-image`, dateModified: g.updated, inLanguage: "en", mainEntityOfPage: url, author: publisher, publisher },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [

@@ -95,11 +95,9 @@ small { font-size: 13px; }
   color: #fff; font-family: var(--display); font-weight: 700; user-select: none;
 }
 .presence { position: absolute; right: 0; bottom: 0; width: 28%; height: 28%; min-width: 10px; min-height: 10px; max-width: 18px; max-height: 18px; border-radius: 50%; background: var(--online); border: 2px solid var(--panel); }
-.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 21px; letter-spacing: -0.03em; }
-.logo-mark { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
-.logo-mark i { width: 3px; border-radius: 2px; background: var(--accent-ink); }
-.logo-mark i:nth-child(1) { height: 8px; } .logo-mark i:nth-child(2) { height: 16px; }
-.logo-mark i:nth-child(3) { height: 11px; } .logo-mark i:nth-child(4) { height: 6px; }
+.logo { display: inline-flex; align-items: center; flex: none; }
+.logo-art { position: relative; display: block; height: 32px; aspect-ratio: 849 / 144; background: url(/brand/logo-mark.png) left center / 100% 100% no-repeat; }
+.logo-art::after { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: url(/brand/logo-name.png) center / 100% 100% no-repeat; mask: url(/brand/logo-name.png) center / 100% 100% no-repeat; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); font-size: 13px; font-weight: 600; }
@@ -247,7 +245,8 @@ a.toast:hover { text-decoration: underline; }
 .msg { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
 .msg > div { min-width: 0; }
 .msg-head { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
-.msg-head a { font-weight: 700; }
+.msg-head a, .msg-head b { font-weight: 700; }
+.msg-head .tag { font-size: 11px; padding: 0 7px; }
 .msg-head a:hover { text-decoration: underline; }
 .msg.mine .msg-head a { color: var(--accent); }
 .msg-head time { color: var(--muted); font-size: 12px; }
@@ -283,6 +282,7 @@ a.toast:hover { text-decoration: underline; }
 .ctl { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 18px; border-radius: 14px; background: var(--panel-2); border: 1px solid var(--line); font-weight: 600; }
 .ctl:hover { background: var(--hover); }
 .ctl b { font-weight: 400; font-size: 18px; }
+.ctl b:not(.dot):not(:empty) { font-weight: 800; }
 .ctl.on { background: var(--live); border-color: var(--live); color: #2a1a00; }
 .ctl.warn { color: #ffd65a; }
 .ctl.danger { background: var(--danger); border-color: var(--danger); color: #2a0610; }

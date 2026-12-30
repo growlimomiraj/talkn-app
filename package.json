@@ -12,6 +12,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "libsql": "^0.5.29",
     "next": "16.5.3",
     "react": "19.3.1",
