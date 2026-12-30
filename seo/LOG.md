@@ -5,10 +5,11 @@ Read this before choosing work. This repository is public: no private notes, sec
 ## Runs
 
 - 2026-12-29 (Tue): Improved `ielts-speaking-practice`. Its title promised a plan and the page had none. Added a 7-day plan, a Part 2 answer with the notes behind it, a Part 1 and a Part 3 example, more questions, a recording checklist, and links to official sources. There are now five cards. The two old ones were rewritten because similar cards are published on other sites. Live check skipped: the sandbox cannot reach dunyatalk.com.
+- 2026-12-30 (Wed): New guide `what-to-say-when-you-dont-understand`. It fills a gap in the confidence group, and it is the moment when many learners go quiet in a room. Added one link to it from `talk-to-strangers-to-practice-english` and one from `english-speaking-for-beginners`. Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
 
 ## What the best-ranking pages cover
 
-The sandbox could not open other sites on 2026-12-29, so these notes come from search result excerpts, not from reading the full pages. Check again when the sites can be opened.
+The sandbox could not open other sites on 2026-12-29 or 2026-12-30, so these notes come from search result excerpts, not from reading the full pages. Check again when the sites can be opened.
 
 ### IELTS speaking practice (2026-12-29)
 
@@ -19,13 +20,25 @@ The sandbox could not open other sites on 2026-12-29, so these notes come from s
 - Prime Study Abroad: sample papers with high-band answers, limited automatic scoring.
 - What we did not see in any excerpt: a day-by-day plan that uses the questions on the page, or how to run Part 3 with a partner who has no question list. We now have both.
 
+### What to say when you do not understand (2026-12-30)
+
+Main phrases: "how to ask someone to repeat in English", "what to say when you don't understand", "other ways to say I don't understand".
+
+- 7ESL: a list of 40 ways to ask someone to repeat.
+- Engoo: ten polite ways to ask for a repeat, ten for clarification, and adding "what?" after the unclear word.
+- engVid: a video lesson on polite ways to ask people to repeat.
+- EF English Live: phrases for saying you did not understand.
+- VOA Learning English: the difference between asking for a repeat and asking for clarification, with phrases.
+- What we did not see in any excerpt: one sentence worked through with a different question for each part you could miss, how to go back after you already said yes, and a partner game to practice it. We now have all three.
+- Source for the 12-language study: Dingemanse and others, PLOS ONE, 2015. The numbers were checked against its abstract in search results.
+
 ## Topic map
 
 | Subject | Guides we have | Gaps |
 |---|---|---|
 | Practicing speaking | practice-english-speaking-online-free, practice-english-speaking-alone, improve-english-speaking-skills, shadowing-technique, english-speaking-for-beginners | Thinking in English instead of translating; speaking faster without long pauses |
 | Finding people to talk to | english-speaking-partner, language-exchange, talk-to-strangers-to-practice-english | Running a conversation club or study group online |
-| Confidence | scared-to-speak-english | What to say when you forget a word or do not understand |
+| Confidence | scared-to-speak-english, what-to-say-when-you-dont-understand | What to say when you forget a word |
 | What to say | english-conversation-topics, english-small-talk, group-discussion-in-english | Introducing yourself; telling a story; giving an opinion |
 | Speaking for exams and work | ielts-speaking-practice | Job interviews; meetings and calls; other speaking exams |
 | Other languages | none | Practicing Spanish, Arabic, French and others out loud (rooms can be opened in 17 languages) |
@@ -38,7 +51,7 @@ Phrases come from search results pages. Google autocomplete could not be reached
 2. Think in English: "how to stop translating in your head", "how to think in English when speaking". Our angle: a one-week set of timed spoken drills.
 3. Job interview speaking practice: "job interview in English questions and answers", "English interview practice". Our angle: a script for a mock interview with a partner, with follow-up questions.
 4. English conversation club online: "how to run an English conversation club", "conversation club activities". Our angle: a 45-minute session plan for a small voice group.
-5. When you do not understand: "how to ask someone to repeat in English", "what to say when you don't understand". Our angle: phrases for each cause (too fast, new word, bad sound).
+5. When you forget a word: "what to say when you forget a word in English", "how to describe a word you don't know". Our angle: a describing game with ready-made cards. `scared-to-speak-english` and `practice-english-speaking-alone` touch on it, so check it is different enough.
 
 ## Ideas for improvement days
 
@@ -48,5 +61,6 @@ Phrases come from search results pages. Google autocomplete could not be reached
 
 ## Ideas for Saturdays
 
-- `ielts-speaking-practice`, `group-discussion-in-english`, `english-speaking-for-beginners` and `language-exchange` each have only one link from another guide. Add links where they help the reader.
+- `group-discussion-in-english` and `scared-to-speak-english` could link to `what-to-say-when-you-dont-understand`.
+- `ielts-speaking-practice` and `language-exchange` each have only one link from another guide. Add links where they help the reader.
 - Links inside guide tables have no link color or underline (`.doc` rules in `app/globals.css` cover paragraphs and lists only).

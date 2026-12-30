@@ -71,7 +71,7 @@ export const GUIDES: Guide[] = [
     title: "Talk to Strangers to Practice English: How to Do It Safely",
     heading: "Talk to strangers to practice English, safely",
     description: "Why strangers make good English practice, how to start the conversation, what to say when it gets quiet, and the safety rules to keep.",
-    updated: "2026-12-29",
+    updated: "2026-12-30",
     related: ["scared-to-speak-english", "english-small-talk", "english-conversation-topics"],
     body: (
       <>
@@ -97,6 +97,7 @@ export const GUIDES: Guide[] = [
           <li>“What does ‘awkward’ mean?”</li>
           <li>“So you moved there for work, is that right?”</li>
         </ul>
+        <p>Which one to use depends on what you missed. Here is <To slug="what-to-say-when-you-dont-understand">what to say when you don’t understand</To>, problem by problem.</p>
         <h2>When it gets quiet</h2>
         <p>Ask about the last thing the person said. If they mentioned a brother, ask about the brother. If that fails, change the subject openly: “Can I ask you something different? What did you eat today?”</p>
         <h2>Safety rules</h2>
@@ -202,6 +203,120 @@ export const GUIDES: Guide[] = [
         <p>If speaking to anyone, in any language, makes you panic or avoid daily life, a language guide is not enough. Talking to a doctor or counsellor can help.</p>
         <h2>A gentle place to begin</h2>
         <p>DunyaTalk was made with quiet people in mind. You always enter a <Rooms>voice room</Rooms> muted, you can use a nickname, and listening for as long as you like is normal.</p>
+      </>
+    ),
+  },
+  {
+    slug: "what-to-say-when-you-dont-understand",
+    title: "What to Say When You Don’t Understand Someone in English",
+    heading: "What to say when you don’t understand someone in English",
+    description: "Polite ways to ask someone to repeat, slow down or explain in English, sorted by what went wrong, with worked examples and a practice game.",
+    updated: "2026-12-30",
+    related: ["scared-to-speak-english", "talk-to-strangers-to-practice-english", "english-speaking-for-beginners"],
+    body: (
+      <>
+        <p>If you missed everything, say “Sorry, could you say that again?” If you caught part of it, say that part and ask only for the rest: “Sorry, you’re moving when?” The second way is usually better. The other person knows exactly what to repeat, and can hear that you were listening.</p>
+        <p>Asking is normal, and not only for learners. Researchers who studied <Out href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4573759/">informal conversations in 12 languages</Out> found that people stop to fix a problem like this about once every 1.4 minutes on average. They also found that people tend to ask the most specific question they can.</p>
+        <h2>Match the question to the problem</h2>
+        <p>“I don’t understand” is true, but it does not tell the other person how to help. They may say the same thing again, only louder. First notice what went wrong.</p>
+        <table>
+          <thead><tr><th>What went wrong</th><th>What to say</th></tr></thead>
+          <tbody>
+            <tr><td>You heard nothing clearly</td><td>Sorry, could you say that again?</td></tr>
+            <tr><td>You missed one part</td><td>Sorry, the meeting is when?</td></tr>
+            <tr><td>It was too fast</td><td>Could you say that a little more slowly, please?</td></tr>
+            <tr><td>One word is new</td><td>What does “stubborn” mean?</td></tr>
+            <tr><td>You know the words but not the meaning</td><td>What do you mean by “it’s up in the air”?</td></tr>
+            <tr><td>You think you understood, but you are not sure</td><td>So you’re not coming on Friday. Is that right?</td></tr>
+            <tr><td>You stopped following a long story</td><td>Sorry, I’m lost. Can you go back a bit? Who’s Daniel?</td></tr>
+            <tr><td>The sound is bad</td><td>You’re breaking up. Could you say the last part again?</td></tr>
+          </tbody>
+        </table>
+        <h2>One sentence, seven questions</h2>
+        <p>Imagine that a friend says this quickly:</p>
+        <blockquote>My sister’s landlord wants her out by the thirtieth, so she’s looking for a place near the station.</blockquote>
+        <p>Here is a good question for each case.</p>
+        <table>
+          <thead><tr><th>What you caught</th><th>What to ask</th></tr></thead>
+          <tbody>
+            <tr><td>Almost nothing</td><td>Sorry, could you say that again?</td></tr>
+            <tr><td>Only “my sister” and “looking for”</td><td>Sorry, your sister is looking for what?</td></tr>
+            <tr><td>Everything except the date</td><td>Sorry, she has to leave by when?</td></tr>
+            <tr><td>A date, but was it 13 or 30?</td><td>Was that the thirteenth or the thirtieth?</td></tr>
+            <tr><td>Every word, but “landlord” is new to you</td><td>What’s a landlord?</td></tr>
+            <tr><td>Every word, but not the meaning of “wants her out”</td><td>Does “wants her out” mean she has to leave?</td></tr>
+            <tr><td>All of it, you think</td><td>So she has to move by the thirtieth. Is that right?</td></tr>
+          </tbody>
+        </table>
+        <p>Only the first question makes your friend repeat everything. Your friend can answer the others in a few words: “a place to live”, “the thirtieth”, “the person you rent from”.</p>
+        <p>Pairs like thirteen and thirty are easy to mix up, for fluent speakers too. If you are still not sure, ask for the digits: “One three or three zero?”</p>
+        <h2>How to ask about the part you missed</h2>
+        <p>Repeat what you heard, change “I” or “we” to “you”, and put a question word where the missing part was. Let your voice go up at the end.</p>
+        <ul>
+          <li>You hear “We moved here in…” and miss the year. Ask: “Sorry, you moved here when?”</li>
+          <li>You hear “It cost…” and miss the price. Ask: “Sorry, it cost how much?”</li>
+        </ul>
+        <p>Drop the small word before a year, a place or a way to travel: “in 2019” becomes “when”, “in Izmir” becomes “where”, “by boat” becomes “how”.</p>
+        <p>This is not the word order you learned for questions, but English speakers use it all the time for this job. Keep your voice light. In a shocked voice, “It cost how much?” means “That is far too expensive!” The usual order is fine too: “Sorry, how much did it cost?”</p>
+        <h2>Small changes that sound more polite</h2>
+        <table>
+          <thead><tr><th>Instead of</th><th>Say</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>What?</td><td>Sorry?</td><td>“What?” is fine with friends. With other people it can sound annoyed.</td></tr>
+            <tr><td>Repeat, please.</td><td>Could you say that again?</td><td>The first one sounds like a teacher giving an order.</td></tr>
+            <tr><td>I don’t understand you.</td><td>Sorry, I didn’t catch that.</td><td>The first one can sound like a complaint about how they speak.</td></tr>
+            <tr><td>Speak slowly.</td><td>Could you slow down a little, please?</td><td>“Could you” and “a little” turn an order into a request.</td></tr>
+          </tbody>
+        </table>
+        <p>Say “Sorry?” with your voice going up. If your voice goes down, it sounds like an apology, and the other person may not repeat anything. One “sorry” is enough. You have not done anything wrong.</p>
+        <h2>If you still do not understand</h2>
+        <ol>
+          <li><b>Ask for different words.</b> “Could you say it another way?” or “Could you give me an example?”</li>
+          <li><b>Ask to see it.</b> “Could you type that word for me?” Names, places and new words are often easier to read than to hear.</li>
+          <li><b>Ask a yes-or-no question.</b> “I’m still a bit lost. Did she find a place or not?” The answer will be short.</li>
+          <li><b>Decide if it matters.</b> If it was a small detail, say “It’s OK, please go on” and keep listening.</li>
+        </ol>
+        <p>Always check a time, a price, an address or a doctor’s instructions. Say them back: “So that’s Tuesday at 4:15, room 12. Is that right?”</p>
+        <h2>If you already nodded and said yes</h2>
+        <p>Many learners do this. You smile and say “yes, yes”, and then you hear “So what do you think?” Do not guess. Go back:</p>
+        <ul>
+          <li>“Actually, can we go back for a second? I didn’t follow the part about the contract.”</li>
+          <li>“Sorry, I said yes too quickly. What’s happening on Friday?”</li>
+          <li>“Sorry, I think I missed something. Could you say the last part again?”</li>
+        </ul>
+        <p>It feels awkward for a moment. Answering a question you did not understand feels worse.</p>
+        <h2>When a whole group is talking</h2>
+        <p>You cannot stop five people for every word. Wait for a short pause and check the subject, not the details: “Can I check something? Are we still talking about the trip?” If you do not want to interrupt, type the question in the chat. DunyaTalk rooms have a chat that everyone in the room can read, and a button to raise your hand. For more ways to join in, see <To slug="group-discussion-in-english">phrases for group discussions</To>.</p>
+        <h2>A full example</h2>
+        <div className="talk">
+          <p><b>Jonas:</b> Sorry I’m late. My train was held up, and then I realized I’d left my charger at work.</p>
+          <p><b>Mariam:</b> Sorry, your train was what?</p>
+          <p><b>Jonas:</b> Held up. Delayed. We just sat there for half an hour.</p>
+          <p><b>Mariam:</b> Oh, delayed! How annoying. And you left what at work?</p>
+          <p><b>Jonas:</b> My phone charger. I’m at fifteen percent.</p>
+          <p><b>Mariam:</b> Fifteen or fifty?</p>
+          <p><b>Jonas:</b> Fifteen. One five. So if I disappear, that’s why.</p>
+          <p><b>Mariam:</b> OK, got it. Then tell me the important stuff first!</p>
+        </div>
+        <p>Mariam asked three questions, and each one took a few words to answer. She also said “delayed” back to him, so Jonas knew she had understood.</p>
+        <h2>Practice it: the cough game</h2>
+        <p>The goal is to ask without stopping to think. You need a partner and five minutes. Partner A reads a line but coughs or hums instead of saying the words in brackets. Partner B listens without looking at this page and asks for exactly that part. A answers with only the missing words. Change roles after four lines.</p>
+        <table>
+          <thead><tr><th>A says</th><th>B asks</th></tr></thead>
+          <tbody>
+            <tr><td>I’m meeting [my cousin] at six.</td><td>Sorry, you’re meeting who?</td></tr>
+            <tr><td>We moved here in [2019].</td><td>Sorry, you moved here when?</td></tr>
+            <tr><td>I paid [eighty dollars] for the ticket.</td><td>Sorry, you paid how much?</td></tr>
+            <tr><td>I grew up in [Izmir], by the sea.</td><td>Sorry, you grew up where?</td></tr>
+            <tr><td>He has [four] brothers.</td><td>Sorry, he has how many?</td></tr>
+            <tr><td>She was late because of [the snow].</td><td>Sorry, she was late because of what?</td></tr>
+            <tr><td>You need to call [the bank].</td><td>Sorry, I need to call who?</td></tr>
+            <tr><td>We’re going there by [boat].</td><td>Sorry, you’re going there how?</td></tr>
+          </tbody>
+        </table>
+        <p>Next, make your own lines about your real life, so that your partner cannot guess the answer. If you are alone, play a short recording, stop it after one sentence and ask about one part of it out loud. Do ten sentences.</p>
+        <h2>Use it with real people</h2>
+        <p><Rooms>Join a voice room</Rooms> with one goal: ask three of these questions before you leave. You arrive muted, so you can listen first and then ask about something that was really said. If you are lost in every sentence, choose an easier level, and train your ear with <To slug="shadowing-technique">shadowing</To>.</p>
       </>
     ),
   },
@@ -684,7 +799,7 @@ export const GUIDES: Guide[] = [
     title: "English Speaking Practice for Beginners: First Sentences",
     heading: "English speaking practice for beginners",
     description: "Start speaking English with simple sentences: introduce yourself, ask questions, ask for help, and follow a 7-day beginner plan.",
-    updated: "2026-12-29",
+    updated: "2026-12-30",
     related: ["english-small-talk", "practice-english-speaking-alone", "scared-to-speak-english"],
     body: (
       <>
@@ -714,6 +829,7 @@ export const GUIDES: Guide[] = [
           <li>What does this word mean?</li>
           <li>How do you say this in English?</li>
         </ul>
+        <p>When these feel easy, learn <To slug="what-to-say-when-you-dont-understand">how to ask about only the part you missed</To>.</p>
         <h2>4. Talk about today, yesterday and tomorrow</h2>
         <table>
           <thead><tr><th>When</th><th>Example</th></tr></thead>
