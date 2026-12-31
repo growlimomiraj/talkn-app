@@ -7,7 +7,7 @@ import { api, Avatar, FollowButton, getSocket, Icon, LANGUAGES, LEVELS, Logo, MA
 import { ChatPanel } from "@/lib/chat";
 import { ReportButton } from "@/lib/report";
 import { Voice } from "@/lib/voice";
-import { sayAloud, startListening, stopListening, stopTalking } from "@/lib/speech";
+import { sayAloud, startListening, stopListening, stopTalking, unlockVoice } from "@/lib/speech";
 
 const REACTIONS = ["👍", "😂", "❤️", "👏", "🔥", "😮"];
 type JoinAck = { error?: string; room?: Room; messages?: Message[]; peers?: string[] };
@@ -116,6 +116,17 @@ export default function RoomPage() {
     joinRef.current = join;
   }, [join]);
 
+  // The first tap or key press on the page lets the AI partners' voices play.
+  useEffect(() => {
+    const events = ["click", "keydown"] as const;
+    const unlock = () => {
+      unlockVoice();
+      events.forEach((e) => document.removeEventListener(e, unlock));
+    };
+    events.forEach((e) => document.addEventListener(e, unlock));
+    return () => events.forEach((e) => document.removeEventListener(e, unlock));
+  }, []);
+
   // Room preview, and auto-join when arriving from the lobby.
   useEffect(() => {
     api<{ room: Room }>(`/api/rooms/${slug}`)
@@ -138,7 +149,7 @@ export default function RoomPage() {
       const mine = r.participants.find((p) => p.id === meId);
       if (mine) setHand(mine.hand);
       setSpeaking((prev) => {
-        const live = new Set(r.participants.filter((p) => !p.muted).map((p) => p.id));
+        const live = new Set([...r.participants.filter((p) => !p.muted), ...(r.bots || [])].map((p) => p.id));
         const next = new Set([...prev].filter((id) => live.has(id)));
         return next.size === prev.size ? prev : next;
       });
@@ -148,7 +159,12 @@ export default function RoomPage() {
       setMessages((list) => [...list.slice(-199), m]);
       if (!chatOpenRef.current) setUnread((n) => n + 1);
       // The AI partners have no microphone: each listener's own device reads their words aloud.
-      if (m.user.ai && joinedRef.current && !deafRef.current) sayAloud(m.text, languageRef.current, m.user.id, (on) => markSpeaking(m.user.id, on));
+      if (m.user.ai && joinedRef.current && !deafRef.current) {
+        sayAloud(m.text, languageRef.current, m.user.id, {
+          onTalking: (on) => markSpeaking(m.user.id, on),
+          onSilent: () => flash(`This device could not play ${m.user.name}'s voice. You can read the answer in the chat.`),
+        });
+      }
     };
     const onDeleted = ({ id }: { id: string }) => setMessages((list) => list.filter((m) => m.id !== id));
     let typingTimer: ReturnType<typeof setTimeout>;

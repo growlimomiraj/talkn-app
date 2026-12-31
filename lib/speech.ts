@@ -18,24 +18,77 @@ function voicesFor(code: string): SpeechSynthesisVoice[] {
     .sort((a, b) => Number(womanly.test(b.name)) - Number(womanly.test(a.name)));
 }
 
-/** Read a partner's reply aloud. `onTalking` lights up their seat while the voice plays. */
-export function sayAloud(text: string, language: string, speakerId: string, onTalking: (on: boolean) => void) {
+/** iPhones and iPads stay silent until a voice has been started by a tap, so call this from one. */
+export function unlockVoice() {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
+  const { speechSynthesis } = window;
+  if (speechSynthesis.speaking || speechSynthesis.pending) return;
+  const quiet = new SpeechSynthesisUtterance(" ");
+  quiet.volume = 0;
+  speechSynthesis.speak(quiet);
+}
+
+// Browsers can drop a line that nothing refers to, and then its end is never reported.
+const lines = new Set<SpeechSynthesisUtterance>();
+
+type Talking = { onTalking: (on: boolean) => void; onSilent: () => void };
+
+/**
+ * Read a partner's reply aloud. `onTalking` lights up their seat while the voice plays;
+ * `onSilent` runs when this device could not play it, even after a second try.
+ */
+export function sayAloud(text: string, language: string, speakerId: string, { onTalking, onSilent }: Talking, retry = false) {
+  if (typeof window === "undefined" || !window.speechSynthesis) return onSilent();
+  const { speechSynthesis } = window;
   const code = codeOf(language);
   const line = new SpeechSynthesisUtterance(text);
   line.lang = code;
   const second = speakerId === "ai-lily";
   const voices = voicesFor(code);
-  if (voices.length) line.voice = voices[second ? Math.min(1, voices.length - 1) : 0];
+  // The second try leaves the choice of voice to the browser, in case the chosen one is broken.
+  if (voices.length && !retry) line.voice = voices[second ? Math.min(1, voices.length - 1) : 0];
   // With a single voice on the device, pitch still tells the two apart.
   line.pitch = second ? 1.2 : 0.95;
+  let watch: ReturnType<typeof setTimeout> | undefined;
+  let settled = false;
+  const finish = () => {
+    clearTimeout(watch);
+    lines.delete(line);
+    onTalking(false);
+  };
+  const failed = () => {
+    if (settled) return;
+    settled = true;
+    finish();
+    if (retry) onSilent();
+    else sayAloud(text, language, speakerId, { onTalking, onSilent }, true);
+  };
   line.onstart = () => {
+    settled = true;
+    clearTimeout(watch);
     ear?.abort(); // do not write down the partner's own voice; listening resumes when she stops
     onTalking(true);
   };
-  line.onend = () => onTalking(false);
-  line.onerror = () => onTalking(false);
-  window.speechSynthesis.speak(line);
+  line.onend = finish;
+  line.onerror = (e) => {
+    // Cut off on purpose: sound switched off, or the room was left.
+    if (e.error === "canceled" || e.error === "interrupted") {
+      settled = true;
+      finish();
+    } else failed();
+  };
+  const queued = speechSynthesis.speaking || speechSynthesis.pending;
+  lines.add(line);
+  speechSynthesis.resume(); // a paused voice stays silent without any error
+  speechSynthesis.speak(line);
+  if (!queued) {
+    watch = setTimeout(() => {
+      if (settled) return;
+      line.onerror = null;
+      speechSynthesis.cancel();
+      failed();
+    }, 4000);
+  }
 }
 
 export function stopTalking() {
