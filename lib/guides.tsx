@@ -798,72 +798,145 @@ export const GUIDES: Guide[] = [
     slug: "english-speaking-for-beginners",
     title: "English Speaking Practice for Beginners: First Sentences",
     heading: "English speaking practice for beginners",
-    description: "Start speaking English with simple sentences: introduce yourself, ask questions, ask for help, and follow a 7-day beginner plan.",
-    updated: "2026-12-30",
+    description: "Your first English sentences, seven common questions with answers, two short conversations, six mistakes to fix and a 7-day plan of 10 minutes a day.",
+    updated: "2026-12-31",
     related: ["english-small-talk", "practice-english-speaking-alone", "scared-to-speak-english"],
     body: (
       <>
-        <p>You do not need many words to start. You need a few sentences that you can say without thinking. Read each one aloud three times. Then change it so it is true for you.</p>
+        <p>You can start speaking English with very little: five sentences about yourself, answers to seven common questions, and a few sentences that ask for help. That is enough for a short first conversation. All of them are on this page, with a 7-day plan at the end. Read each sentence aloud three times. Then change it so it is true for you.</p>
         <h2>1. Say who you are</h2>
+        <p>Change the words in bold.</p>
         <ul>
           <li>Hello, my name is <b>Amina</b>.</li>
-          <li>I am from <b>Pakistan</b>. I live in <b>Lahore</b>.</li>
-          <li>I am a <b>student</b>. / I work in a <b>shop</b>.</li>
+          <li>I’m from <b>Pakistan</b>, and I live in <b>Lahore</b>.</li>
+          <li>I’m a <b>student</b>. / I work in a <b>store</b>.</li>
           <li>I speak <b>Urdu</b> and a little English.</li>
           <li>I like <b>cooking</b> and <b>cricket</b>.</li>
         </ul>
-        <h2>2. Ask the same things</h2>
+        <p>No job and not a student? Say “I’m looking for a job”, “I take care of my children” or “I’m retired”.</p>
+        <p>When you speak, use short forms: “I’m”, “it’s”, “don’t”. “I am” is correct too, but “I’m” is what you will usually hear.</p>
+        <h2>2. Answer the seven questions people ask first</h2>
+        <p>Learn the short answer first. When it feels easy, use the longer one.</p>
+        <table>
+          <thead><tr><th>Question</th><th>Short answer</th><th>Longer answer</th></tr></thead>
+          <tbody>
+            <tr><td>How are you?</td><td>Good, thanks.</td><td>Good, thanks. And you?</td></tr>
+            <tr><td>What’s your name?</td><td>Amina.</td><td>I’m Amina. What’s your name?</td></tr>
+            <tr><td>Where are you from?</td><td>Pakistan.</td><td>I’m from Pakistan. I live in Lahore. And you?</td></tr>
+            <tr><td>What do you do?</td><td>I’m a student.</td><td>I’m a student. I study biology. What about you?</td></tr>
+            <tr><td>What do you like to do?</td><td>I like cooking.</td><td>I like cooking. I often cook with my sister. What about you?</td></tr>
+            <tr><td>Why are you learning English?</td><td>For my job.</td><td>For my job. Some of our customers speak English. And you?</td></tr>
+            <tr><td>How long have you been learning English?</td><td>Six months.</td><td>Six months. I study at home in the evening. Are you learning too?</td></tr>
+          </tbody>
+        </table>
+        <p>The longer answers all work the same way: answer, add one small fact if you can, then ask a question back. “And you?” is enough. These two words keep a conversation alive. For more examples, see <To slug="english-small-talk">small talk questions and answers</To>.</p>
+        <p>The last question has difficult grammar, but you do not need that grammar to answer it. When you hear “how long”, say how many months or years.</p>
+        <h2>3. Know the same question in other words</h2>
+        <p>You learn one question, and then a real person uses different words. These are common:</p>
+        <table>
+          <thead><tr><th>You know</th><th>You may hear</th></tr></thead>
+          <tbody>
+            <tr><td>How are you?</td><td>How’s it going? / How are you doing?</td></tr>
+            <tr><td>What do you do?</td><td>What do you do for work? / Do you work or study?</td></tr>
+            <tr><td>What do you like to do?</td><td>What do you do for fun? / What do you do in your free time?</td></tr>
+          </tbody>
+        </table>
+        <p>Be careful with these questions. They sound close, but they are different:</p>
         <ul>
-          <li>What is your name?</li>
-          <li>Where are you from?</li>
-          <li>What do you do?</li>
-          <li>What do you like?</li>
+          <li>“What do you <b>do</b>?” is about your job. “What are you <b>doing</b>?” is about now.</li>
+          <li>“How are you <b>doing</b>?” means “How are you?” Say “Good, thanks.”</li>
+          <li>“How <b>old</b> are you?” is about your age. Say “I’m 25.” Do not ask this when you meet someone new.</li>
+          <li>“Where are you <b>from</b>?” is about your country or city. “Where are you <b>calling from</b>?” is about where you are now.</li>
         </ul>
-        <p>To give a question back, say “And you?” These two words keep a conversation alive.</p>
-        <h2>3. Ask for help</h2>
+        <h2>4. Ask for help</h2>
         <p>These are the most useful sentences on this page.</p>
         <ul>
           <li>Sorry, I don’t understand.</li>
-          <li>Please speak slowly.</li>
-          <li>Can you repeat that, please?</li>
-          <li>What does this word mean?</li>
-          <li>How do you say this in English?</li>
+          <li>Can you say that again, please?</li>
+          <li>Can you speak more slowly, please?</li>
+          <li>What does “<b>lake</b>” mean?</li>
+          <li>How do you say that in English?</li>
+          <li>Let me think.</li>
         </ul>
-        <p>When these feel easy, learn <To slug="what-to-say-when-you-dont-understand">how to ask about only the part you missed</To>.</p>
-        <h2>4. Talk about today, yesterday and tomorrow</h2>
+        <p>Asking for help is not failing. A1 is the first of the six main levels of the European language scale. In its <Out href="https://europass.europa.eu/system/files/2020-05/CEFR%20self-assessment%20grid%20EN.pdf">official description</Out>, the other person repeats things, speaks slowly and helps you find your words. When these sentences feel easy, learn <To slug="what-to-say-when-you-dont-understand">how to ask about only the part you missed</To>.</p>
+        <h2>5. Talk about today, yesterday and tomorrow</h2>
         <table>
           <thead><tr><th>When</th><th>Example</th></tr></thead>
           <tbody>
             <tr><td>Every day</td><td>I drink tea in the morning.</td></tr>
-            <tr><td>Now</td><td>I am drinking tea.</td></tr>
+            <tr><td>Now</td><td>I’m drinking tea.</td></tr>
             <tr><td>Yesterday</td><td>I drank tea with my friend.</td></tr>
-            <tr><td>Tomorrow</td><td>I am going to drink tea with my friend.</td></tr>
+            <tr><td>Tomorrow</td><td>I’m going to drink tea with my friend.</td></tr>
           </tbody>
         </table>
         <p>With these four you can talk about most of your life.</p>
-        <h2>5. A short conversation</h2>
+        <h2>6. Read two short conversations</h2>
+        <h3>From hello to goodbye</h3>
         <div className="talk">
-          <p><b>A:</b> Hello! What is your name?</p>
-          <p><b>B:</b> My name is Bilal. And you?</p>
-          <p><b>A:</b> I am Lucía. Where are you from?</p>
-          <p><b>B:</b> I am from Karachi. It is a big city. Where are you from?</p>
-          <p><b>A:</b> I am from Colombia. Do you like Karachi?</p>
-          <p><b>B:</b> Yes. The food is very good. Sorry, please speak slowly.</p>
-          <p><b>A:</b> Of course! What food do you like?</p>
+          <p><b>Lucía:</b> Hi! I’m Lucía. What’s your name?</p>
+          <p><b>Bilal:</b> My name is Bilal. Nice to meet you.</p>
+          <p><b>Lucía:</b> Nice to meet you too. Where are you from?</p>
+          <p><b>Bilal:</b> I’m from Pakistan. I live in Karachi. And you?</p>
+          <p><b>Lucía:</b> I’m from Colombia. What do you do?</p>
+          <p><b>Bilal:</b> I work in a store. I sell phones. What about you?</p>
+          <p><b>Lucía:</b> I’m a nurse. Do you like your job?</p>
+          <p><b>Bilal:</b> Yes, I do. I talk to a lot of people.</p>
+          <p><b>Lucía:</b> That’s nice!</p>
+          <p><b>Bilal:</b> Sorry, I have to go now. It was nice talking to you.</p>
+          <p><b>Lucía:</b> You too. Bye, Bilal!</p>
         </div>
-        <p>Read A and answer as yourself. Then change roles.</p>
+        <p>Read both parts aloud. Then cover Bilal’s lines and answer as yourself.</p>
+        <h3>When you get stuck</h3>
+        <div className="talk">
+          <p><b>Sara:</b> So, Minh, what do you do for fun?</p>
+          <p><b>Minh:</b> Sorry, can you say that again, please?</p>
+          <p><b>Sara:</b> Sure. What do you like to do in your free time?</p>
+          <p><b>Minh:</b> Ah, OK! I like… let me think. I go in the water. How do you say that in English?</p>
+          <p><b>Sara:</b> Swimming?</p>
+          <p><b>Minh:</b> Yes! I like swimming. I swim every Sunday.</p>
+          <p><b>Sara:</b> Nice! In a pool or in a lake?</p>
+          <p><b>Minh:</b> What does “lake” mean?</p>
+          <p><b>Sara:</b> It’s water with land all around it.</p>
+          <p><b>Minh:</b> Ah, I understand. In a lake, near my house. And you? Do you like swimming?</p>
+        </div>
+        <p>Minh got stuck three times and asked for help three times. The conversation did not stop, and now Minh knows two new words.</p>
+        <h2>7. Fix six common mistakes</h2>
+        <p>People will usually understand you if you make these mistakes, so do not stop talking because of them. Choose one to fix this week.</p>
+        <table>
+          <thead><tr><th>Mistake</th><th>Correct</th><th>Remember</th></tr></thead>
+          <tbody>
+            <tr><td>I from Egypt.</td><td>I’m from Egypt.</td><td>You need “am” here.</td></tr>
+            <tr><td>I’m nurse.</td><td>I’m a nurse.</td><td>Put “a” or “an” before a job.</td></tr>
+            <tr><td>I have 25 years.</td><td>I’m 25.</td><td>For age, use “am”, not “have”.</td></tr>
+            <tr><td>I no like coffee.</td><td>I don’t like coffee.</td><td>With “I”, put “don’t” before the verb.</td></tr>
+            <tr><td>My brother work in a bank.</td><td>My brother works in a bank.</td><td>After “he”, “she” or one person’s name, add “s” to the verb.</td></tr>
+            <tr><td>Yesterday I go to the market.</td><td>Yesterday I went to the market.</td><td>“Go” becomes “went” for the past.</td></tr>
+          </tbody>
+        </table>
         <h2>Your first 7 days</h2>
+        <p>You need about 10 minutes a day. Always speak aloud. Reading silently does not train your mouth.</p>
+        <table>
+          <thead><tr><th>Day</th><th>What to do</th><th>You are done when</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Make the five sentences in part 1 true for you.</td><td>You have said each one three times.</td></tr>
+            <tr><td>2</td><td>Say the five sentences again.</td><td>You can say them without looking.</td></tr>
+            <tr><td>3</td><td>Learn the sentences for help in part 4.</td><td>You can say three without looking.</td></tr>
+            <tr><td>4</td><td>Answer the seven questions in part 2. Read part 3.</td><td>You have said a longer answer to each one.</td></tr>
+            <tr><td>5</td><td>Read the two conversations in part 6.</td><td>You have answered Lucía as yourself.</td></tr>
+            <tr><td>6</td><td>Say what you do every day, what you did yesterday and what you are going to do tomorrow (part 5). Record it.</td><td>You have listened once and fixed one mistake from part 7.</td></tr>
+            <tr><td>7</td><td>Talk to one person in English.</td><td>You have said hello, asked one question and said goodbye.</td></tr>
+          </tbody>
+        </table>
+        <h2>Day 7: what to say to a real person</h2>
         <ol>
-          <li>Say five sentences about yourself.</li>
-          <li>Say them again without looking.</li>
-          <li>Learn the five sentences for help.</li>
-          <li>Say what you do every day.</li>
-          <li>Say what you did yesterday.</li>
-          <li>Record yourself for 30 seconds.</li>
-          <li>Say hello to one person in English.</li>
+          <li><b>Say hello:</b> “Hi, I’m Amina. I’m a beginner. Can you speak slowly, please?”</li>
+          <li><b>Ask one question:</b> “Where are you from?”</li>
+          <li><b>Answer when they say “And you?”</b> You practiced this on day 4.</li>
+          <li><b>Say goodbye:</b> “I have to go now. It was nice talking to you. Bye!”</li>
         </ol>
-        <h2>Talk to people at your level</h2>
-        <p>In DunyaTalk, <Rooms>rooms show their level</Rooms>. Look for “Beginner”, or create a beginner room yourself. You enter muted, so you can listen first.</p>
+        <p>This can take one minute, and it is a real conversation. Next week, do it again with another person and a new question. There are 33 beginner questions in our <To slug="english-conversation-topics">list of conversation topics</To>.</p>
+        <h2>Find people at your level</h2>
+        <p>On DunyaTalk, <Rooms>every room shows its level</Rooms>. Type “beginner” in the search box on the rooms page, and check that the language is English. “Any level” rooms are fine too. If nothing suitable is open, create a room and choose “Beginner” as the level. You enter muted, so you can listen first, and you can write in the room chat before you speak.</p>
       </>
     ),
   },

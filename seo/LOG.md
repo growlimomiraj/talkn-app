@@ -6,10 +6,11 @@ Read this before choosing work. This repository is public: no private notes, sec
 
 - 2026-12-29 (Tue): Improved `ielts-speaking-practice`. Its title promised a plan and the page had none. Added a 7-day plan, a Part 2 answer with the notes behind it, a Part 1 and a Part 3 example, more questions, a recording checklist, and links to official sources. There are now five cards. The two old ones were rewritten because similar cards are published on other sites. Live check skipped: the sandbox cannot reach dunyatalk.com.
 - 2026-12-30 (Wed): New guide `what-to-say-when-you-dont-understand`. It fills a gap in the confidence group, and it is the moment when many learners go quiet in a room. Added one link to it from `talk-to-strangers-to-practice-english` and one from `english-speaking-for-beginners`. Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
+- 2026-12-31 (Thu): Improved `english-speaking-for-beginners`, the shortest guide on a very broad search subject. It listed four questions without one answer. Added seven questions with a short and a longer answer, the same questions in other words, pairs that sound close, a complete first conversation, a second one where the learner gets stuck, six common mistakes, a day-by-day table with a finish line for each day, and a script for the first talk with a real person. Replaced "What do you like?" (unnatural on its own) with "What do you like to do?". Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
 
 ## What the best-ranking pages cover
 
-The sandbox could not open other sites on 2026-12-29 or 2026-12-30, so these notes come from search result excerpts, not from reading the full pages. Check again when the sites can be opened.
+The sandbox could not open other sites on 2026-12-29, 2026-12-30 or 2026-12-31, so these notes come from search result excerpts, not from reading the full pages. Check again when the sites can be opened.
 
 ### IELTS speaking practice (2026-12-29)
 
@@ -31,6 +32,19 @@ Main phrases: "how to ask someone to repeat in English", "what to say when you d
 - VOA Learning English: the difference between asking for a repeat and asking for clarification, with phrases.
 - What we did not see in any excerpt: one sentence worked through with a different question for each part you could miss, how to go back after you already said yes, and a partner game to practice it. We now have all three.
 - Source for the 12-language study: Dingemanse and others, PLOS ONE, 2015. The numbers were checked against its abstract in search results.
+
+### English speaking practice for beginners (2026-12-31)
+
+Main phrases: "English speaking practice for beginners", "English conversation for beginners", "basic English questions and answers".
+
+- 7ESL: several hundred short scenes to listen to, repeat and answer.
+- FluentU: more than 45 phrases sorted by part of the conversation (greeting, small talk, clarification, goodbye), with videos.
+- Loora: simple first conversations, and advice to answer with more than one word.
+- Preply: a free course for A1 and A2 with introductions, basic questions, phone calls and telling the time.
+- Magoosh: greetings, questions, phrases and tips for practicing alone.
+- What we did not see in any excerpt: the same first question in the other words people really use, a conversation where the beginner gets stuck and recovers, and a 7-day plan that uses only the sentences on the page and says when each day is done. We now have all three.
+- They have something we do not: audio. A beginner cannot hear our sentences.
+- Source for the A1 description: the self-assessment grid of the Council of Europe, hosted by Europass. The wording was checked in search results.
 
 ## Topic map
 
@@ -56,7 +70,6 @@ Phrases come from search results pages. Google autocomplete could not be reached
 ## Ideas for improvement days
 
 - `shadowing-technique`: has no practice text. Add one short original text with the stressed words marked.
-- `english-speaking-for-beginners`: the shortest guide. Add answers for each question and a second short conversation.
 - `improve-english-speaking-skills`: the plan is by week. A day-by-day table would be easier to follow.
 
 ## Ideas for Saturdays
@@ -64,3 +77,4 @@ Phrases come from search results pages. Google autocomplete could not be reached
 - `group-discussion-in-english` and `scared-to-speak-english` could link to `what-to-say-when-you-dont-understand`.
 - `ielts-speaking-practice` and `language-exchange` each have only one link from another guide. Add links where they help the reader.
 - Links inside guide tables have no link color or underline (`.doc` rules in `app/globals.css` cover paragraphs and lists only).
+- `english-speaking-for-beginners` has no sound, and rivals do. A small "Listen" button that uses the browser's own voice could help (`lib/speech.ts` already reads text aloud in rooms). Check the size and accessibility first.
