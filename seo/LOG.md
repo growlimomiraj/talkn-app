@@ -7,10 +7,11 @@ Read this before choosing work. This repository is public: no private notes, sec
 - 2026-12-29 (Tue): Improved `ielts-speaking-practice`. Its title promised a plan and the page had none. Added a 7-day plan, a Part 2 answer with the notes behind it, a Part 1 and a Part 3 example, more questions, a recording checklist, and links to official sources. There are now five cards. The two old ones were rewritten because similar cards are published on other sites. Live check skipped: the sandbox cannot reach dunyatalk.com.
 - 2026-12-30 (Wed): New guide `what-to-say-when-you-dont-understand`. It fills a gap in the confidence group, and it is the moment when many learners go quiet in a room. Added one link to it from `talk-to-strangers-to-practice-english` and one from `english-speaking-for-beginners`. Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
 - 2026-12-31 (Thu): Improved `english-speaking-for-beginners`, the shortest guide on a very broad search subject. It listed four questions without one answer. Added seven questions with a short and a longer answer, the same questions in other words, pairs that sound close, a complete first conversation, a second one where the learner gets stuck, six common mistakes, a day-by-day table with a finish line for each day, and a script for the first talk with a real person. Replaced "What do you like?" (unnatural on its own) with "What do you like to do?". Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
+- 2027-01-01 (Fri): New guide `introduce-yourself-in-english`. It fills the biggest gap under "What to say": an introduction is the first thing people say in any room, and the beginner guide had only five separate sentences for it. Added one link to it from `english-speaking-for-beginners` and one from `english-small-talk`. Live check skipped: the sandbox cannot reach dunyatalk.com.
 
 ## What the best-ranking pages cover
 
-The sandbox could not open other sites on 2026-12-29, 2026-12-30 or 2026-12-31, so these notes come from search result excerpts, not from reading the full pages. Check again when the sites can be opened.
+The sandbox could not open other sites on any run so far (2026-12-29 to 2027-01-01), so these notes come from search result excerpts, not from reading the full pages. Check again when the sites can be opened.
 
 ### IELTS speaking practice (2026-12-29)
 
@@ -46,6 +47,19 @@ Main phrases: "English speaking practice for beginners", "English conversation f
 - They have something we do not: audio. A beginner cannot hear our sentences.
 - Source for the A1 description: the self-assessment grid of the Council of Europe, hosted by Europass. The wording was checked in search results.
 
+### How to introduce yourself in English (2027-01-01)
+
+Main phrases: "how to introduce yourself in English", "self introduction in English", "introduce yourself in English examples".
+
+- Preply: an eight-part structure, a fill-in template with a filled example, and advice on how many sentences fit 30 seconds and 1 minute.
+- Busuu: formal and informal introductions, and casual, neutral and formal questions to keep the talk going.
+- FluentU: tips and phrases, from "Hello" and your name to openers about something nearby.
+- Espresso English: phrases and examples, moving from your present situation to your past.
+- EF English Live: greetings, first questions and polite goodbyes.
+- What we did not see in any excerpt: one introduction shown growing from 10 to 60 seconds, answers prepared for the questions that each fact leads to, how to introduce yourself when a group is already talking, and a practice plan that says when each day is done. We now have all four.
+- Source for saying a name clearly: a handout of the Student Academic Success Center at Carnegie Mellon University. The wording was checked in search results.
+- Not used: a 2017 study on follow-up questions and being liked. Its analysis was disputed in a later paper.
+
 ## Topic map
 
 | Subject | Guides we have | Gaps |
@@ -53,7 +67,7 @@ Main phrases: "English speaking practice for beginners", "English conversation f
 | Practicing speaking | practice-english-speaking-online-free, practice-english-speaking-alone, improve-english-speaking-skills, shadowing-technique, english-speaking-for-beginners | Thinking in English instead of translating; speaking faster without long pauses |
 | Finding people to talk to | english-speaking-partner, language-exchange, talk-to-strangers-to-practice-english | Running a conversation club or study group online |
 | Confidence | scared-to-speak-english, what-to-say-when-you-dont-understand | What to say when you forget a word |
-| What to say | english-conversation-topics, english-small-talk, group-discussion-in-english | Introducing yourself; telling a story; giving an opinion |
+| What to say | introduce-yourself-in-english, english-conversation-topics, english-small-talk, group-discussion-in-english | Telling a story; giving an opinion |
 | Speaking for exams and work | ielts-speaking-practice | Job interviews; meetings and calls; other speaking exams |
 | Other languages | none | Practicing Spanish, Arabic, French and others out loud (rooms can be opened in 17 languages) |
 
@@ -61,11 +75,11 @@ Main phrases: "English speaking practice for beginners", "English conversation f
 
 Phrases come from search results pages. Google autocomplete could not be reached, so check demand before writing.
 
-1. Introduce yourself in English: "how to introduce yourself in English", "self introduction in English". Many strong rivals. Our angle: one introduction in 10, 30 and 60 second versions, plus the question that usually comes next.
-2. Think in English: "how to stop translating in your head", "how to think in English when speaking". Our angle: a one-week set of timed spoken drills.
-3. Job interview speaking practice: "job interview in English questions and answers", "English interview practice". Our angle: a script for a mock interview with a partner, with follow-up questions.
-4. English conversation club online: "how to run an English conversation club", "conversation club activities". Our angle: a 45-minute session plan for a small voice group.
-5. When you forget a word: "what to say when you forget a word in English", "how to describe a word you don't know". Our angle: a describing game with ready-made cards. `scared-to-speak-english` and `practice-english-speaking-alone` touch on it, so check it is different enough.
+1. Think in English: "how to stop translating in your head", "how to think in English when speaking". Our angle: a one-week set of timed spoken drills.
+2. Job interview speaking practice: "job interview in English questions and answers", "English interview practice". Our angle: a script for a mock interview with a partner, with follow-up questions. `introduce-yourself-in-english` mentions interviews in one line and could link to it.
+3. English conversation club online: "how to run an English conversation club", "conversation club activities". Our angle: a 45-minute session plan for a small voice group.
+4. When you forget a word: "what to say when you forget a word in English", "how to describe a word you don't know". Our angle: a describing game with ready-made cards. `scared-to-speak-english` and `practice-english-speaking-alone` touch on it, so check it is different enough.
+5. Tell a story in English: "how to tell a story in English", "storytelling phrases in English". Our angle: one story told badly and then well, and a frame for a one-minute story. It continues the 60-second introduction.
 
 ## Ideas for improvement days
 
@@ -75,6 +89,7 @@ Phrases come from search results pages. Google autocomplete could not be reached
 ## Ideas for Saturdays
 
 - `group-discussion-in-english` and `scared-to-speak-english` could link to `what-to-say-when-you-dont-understand`.
+- `english-speaking-partner` (the first call) and `group-discussion-in-english` could link to `introduce-yourself-in-english`.
 - `ielts-speaking-practice` and `language-exchange` each have only one link from another guide. Add links where they help the reader.
 - Links inside guide tables have no link color or underline (`.doc` rules in `app/globals.css` cover paragraphs and lists only).
 - `english-speaking-for-beginners` has no sound, and rivals do. A small "Listen" button that uses the browser's own voice could help (`lib/speech.ts` already reads text aloud in rooms). Check the size and accessibility first.
