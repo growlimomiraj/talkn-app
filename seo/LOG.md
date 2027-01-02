@@ -8,6 +8,7 @@ Read this before choosing work. This repository is public: no private notes, sec
 - 2026-12-30 (Wed): New guide `what-to-say-when-you-dont-understand`. It fills a gap in the confidence group, and it is the moment when many learners go quiet in a room. Added one link to it from `talk-to-strangers-to-practice-english` and one from `english-speaking-for-beginners`. Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
 - 2026-12-31 (Thu): Improved `english-speaking-for-beginners`, the shortest guide on a very broad search subject. It listed four questions without one answer. Added seven questions with a short and a longer answer, the same questions in other words, pairs that sound close, a complete first conversation, a second one where the learner gets stuck, six common mistakes, a day-by-day table with a finish line for each day, and a script for the first talk with a real person. Replaced "What do you like?" (unnatural on its own) with "What do you like to do?". Merged the latest main into the branch. Live check skipped: the sandbox cannot reach dunyatalk.com.
 - 2027-01-01 (Fri): New guide `introduce-yourself-in-english`. It fills the biggest gap under "What to say": an introduction is the first thing people say in any room, and the beginner guide had only five separate sentences for it. Added one link to it from `english-speaking-for-beginners` and one from `english-small-talk`. Live check skipped: the sandbox cannot reach dunyatalk.com.
+- 2027-01-02 (Sat): Connected the guides better. Ten new links, each at the point where a reader needs the next guide: from `scared-to-speak-english`, `group-discussion-in-english`, `english-speaking-partner`, `improve-english-speaking-skills` and `practice-english-speaking-online-free`. `ielts-speaking-practice` went from one linking guide to three, `language-exchange` from one to two, `what-to-say-when-you-dont-understand` from two to four, `introduce-yourself-in-english` from two to five. The fear guide also answers a worry it had missed ("I won't understand them"). Links inside guide tables now look like links. Live check skipped: the sandbox cannot reach dunyatalk.com.
 
 ## What the best-ranking pages cover
 
@@ -88,8 +89,6 @@ Phrases come from search results pages. Google autocomplete could not be reached
 
 ## Ideas for Saturdays
 
-- `group-discussion-in-english` and `scared-to-speak-english` could link to `what-to-say-when-you-dont-understand`.
-- `english-speaking-partner` (the first call) and `group-discussion-in-english` could link to `introduce-yourself-in-english`.
-- `ielts-speaking-practice` and `language-exchange` each have only one link from another guide. Add links where they help the reader.
-- Links inside guide tables have no link color or underline (`.doc` rules in `app/globals.css` cover paragraphs and lists only).
+- `/guides` lists 15 guides in one long list. Group them under the subjects of the topic map, so that a learner finds the right one faster.
+- `group-discussion-in-english` and `language-exchange` each have links from only two guides. Add links where they help the reader.
 - `english-speaking-for-beginners` has no sound, and rivals do. A small "Listen" button that uses the browser's own voice could help (`lib/speech.ts` already reads text aloud in rooms). Check the size and accessibility first.

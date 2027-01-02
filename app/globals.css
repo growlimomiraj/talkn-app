@@ -340,7 +340,7 @@ details p { margin-top: 10px; }
 .doc .form { margin-top: 10px; }
 .doc ol { display: grid; gap: 8px; padding-left: 28px; list-style: decimal; }
 .doc h3 { font-size: 18px; margin-top: 10px; }
-.doc > p a, .doc > ul a, .doc > ol a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.doc > p a, .doc > ul a, .doc > ol a, .doc td a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .doc table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; }
 .doc th, .doc td { padding: 10px 14px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .doc blockquote, .doc .talk { display: grid; gap: 8px; margin: 0; padding: 16px 20px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); }

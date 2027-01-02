@@ -31,10 +31,10 @@ export const GUIDES: Guide[] = [
           <thead><tr><th>Way</th><th>Good for</th><th>Weak point</th></tr></thead>
           <tbody>
             <tr><td>Live voice rooms</td><td>Real conversation at any hour, with no planning</td><td>The people and the topic change every time</td></tr>
-            <tr><td>Language exchange</td><td>Regular practice with one person you get to know</td><td>Half the time goes to your language, and partners can disappear</td></tr>
+            <tr><td><To slug="language-exchange">Language exchange</To></td><td>Regular practice with one person you get to know</td><td>Half the time goes to your language, and partners can disappear</td></tr>
             <tr><td>Friends learning English</td><td>Low pressure and easy to arrange</td><td>You may share the same mistakes</td></tr>
             <tr><td>AI voice chat</td><td>Trying sentences with nobody listening</td><td>It is patient in a way people are not</td></tr>
-            <tr><td>Talking to yourself</td><td>Fluency, any time, anywhere</td><td>Nobody asks you a question you did not expect</td></tr>
+            <tr><td><To slug="practice-english-speaking-alone">Talking to yourself</To></td><td>Fluency, any time, anywhere</td><td>Nobody asks you a question you did not expect</td></tr>
           </tbody>
         </table>
         <p>Nobody needs all five. Pick one way with people and one way alone. The first gives you surprise, the second gives you repetition.</p>
@@ -165,7 +165,7 @@ export const GUIDES: Guide[] = [
     title: "Scared to Speak English? 8 Steps That Help",
     heading: "Scared to speak English? Start here",
     description: "If you understand English but freeze when you have to speak, these eight small steps take you from silent listening to real conversation.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["talk-to-strangers-to-practice-english", "practice-english-speaking-alone", "english-small-talk"],
     body: (
       <>
@@ -173,6 +173,7 @@ export const GUIDES: Guide[] = [
         <h2>What the fear usually says</h2>
         <ul>
           <li><b>“They will laugh at my mistakes.”</b> Most people are busy thinking about their own next sentence, especially other learners.</li>
+          <li><b>“I won’t understand them.”</b> Sometimes you won’t, and it is fine to ask: “Sorry, could you say that again?” Before your first conversation, learn two or three lines from <To slug="what-to-say-when-you-dont-understand">what to say when you don’t understand</To>.</li>
           <li><b>“My accent is bad.”</b> Everyone has an accent. The question is whether people understand you.</li>
           <li><b>“I need more grammar first.”</b> You can have a real conversation with the present, the past and “going to”.</li>
         </ul>
@@ -184,7 +185,7 @@ export const GUIDES: Guide[] = [
           <li><b>Send a voice message</b> in English to one friend.</li>
           <li><b>Listen to a live conversation.</b> Join a voice room muted and leave when you like. Nobody expects you to talk.</li>
           <li><b>Write in the chat</b> of that room. You are now part of the conversation.</li>
-          <li><b>Unmute for one prepared sentence.</b> “Hi, I’m Ali from Lahore. I’m a bit nervous, so I’ll mostly listen.”</li>
+          <li><b>Unmute for one prepared sentence.</b> “Hi, I’m Ali from Lahore. I’m a bit nervous, so I’ll mostly listen.” When that feels easy, try a <To slug="introduce-yourself-in-english">10-second introduction</To>.</li>
           <li><b>Ask one question.</b> Asking is easier than answering, and people enjoy being asked.</li>
           <li><b>Stay for ten minutes.</b> By now you will notice that the fear was biggest before you started.</li>
         </ol>
@@ -585,7 +586,7 @@ export const GUIDES: Guide[] = [
     title: "How to Find an English Speaking Partner Online for Free",
     heading: "How to find an English speaking partner for free",
     description: "Where to find an English speaking partner, a message you can copy, how to run the first call, and how to keep a partner for months.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["language-exchange", "practice-english-speaking-online-free", "talk-to-strangers-to-practice-english"],
     body: (
       <>
@@ -597,6 +598,7 @@ export const GUIDES: Guide[] = [
           <li><b>People you already know.</b> A classmate or colleague who also wants to improve is the most reliable partner.</li>
           <li><b>Voice rooms.</b> Talk to several people, notice who is easy to talk to, then follow them. You hear each other before you agree to anything.</li>
           <li><b>Language exchange sites.</b> Best if somebody is learning your language. See <To slug="language-exchange">how a language exchange works</To>.</li>
+          <li><b>People taking the same exam.</b> If you are preparing for IELTS, ask in your study group, or open a voice room with “IELTS” in its name. You can take turns being the examiner in a <To slug="ielts-speaking-practice">timed mock test</To>.</li>
           <li><b>Local groups.</b> Libraries, universities and cafés in many cities run free conversation evenings.</li>
         </ul>
         <h2>A first message you can copy</h2>
@@ -604,7 +606,7 @@ export const GUIDES: Guide[] = [
         <p>It works because it is specific. The person knows the time, the length and that they can say no after one call.</p>
         <h2>The first call</h2>
         <ol>
-          <li><b>5 minutes:</b> small talk.</li>
+          <li><b>5 minutes:</b> <To slug="english-small-talk">small talk</To>. If you have never talked before, start with a <To slug="introduce-yourself-in-english">30-second introduction</To> each.</li>
           <li><b>15 minutes:</b> one topic you both chose before. <To slug="english-conversation-topics">These questions</To> can help.</li>
           <li><b>3 minutes:</b> each person gives one correction and says one thing that was good.</li>
           <li><b>2 minutes:</b> fix the next time before you hang up.</li>
@@ -628,7 +630,7 @@ export const GUIDES: Guide[] = [
     title: "How to Improve English Speaking Skills at Home: 30-Day Plan",
     heading: "How to improve your English speaking skills at home",
     description: "A free 30-day plan to improve your English speaking at home: what to do each week, what to skip, and how to measure progress.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["practice-english-speaking-alone", "shadowing-technique", "practice-english-speaking-online-free"],
     body: (
       <>
@@ -680,7 +682,7 @@ export const GUIDES: Guide[] = [
           <li>Watching videos about speaking in place of speaking</li>
         </ul>
         <h2>After the 30 days</h2>
-        <p>Keep the two parts that helped most and drop the rest. For most people that means one short daily exercise and two conversations a week.</p>
+        <p>Keep the two parts that helped most and drop the rest. For most people that means one short daily exercise and two conversations a week. If you are taking IELTS, this <To slug="ielts-speaking-practice">7-day speaking plan</To> gets you used to the timing of the test.</p>
       </>
     ),
   },
@@ -859,7 +861,7 @@ export const GUIDES: Guide[] = [
     title: "Group Discussion in English: Phrases, Topics and Rules",
     heading: "Group discussion in English: phrases, topics and how to join in",
     description: "Useful phrases for group discussions in English, 20 topics, how to join when others talk fast, and how to lead a good discussion.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["english-conversation-topics", "english-small-talk", "scared-to-speak-english"],
     body: (
       <>
@@ -886,6 +888,7 @@ export const GUIDES: Guide[] = [
           <li>Start with the last speaker’s idea: “You said phones are the problem. I think…”</li>
           <li>Say your point first and the reason after. If you are interrupted, the point is already out.</li>
           <li>Ask a question if you have no opinion. It counts as taking part.</li>
+          <li>If you get lost, wait for a pause and check the subject: “Are we still talking about rent?” There are more questions like this in <To slug="what-to-say-when-you-dont-understand">what to say when you don’t understand</To>.</li>
         </ol>
         <h2>20 topics</h2>
         <h3>Easier</h3>
@@ -903,7 +906,7 @@ export const GUIDES: Guide[] = [
           <li>Use names, build on what others said, and offer to summarize at the end.</li>
         </ul>
         <h2>How to lead one</h2>
-        <p>Four to six people is a comfortable size. Tell them the topic before the start, give each person one minute to open, then let the talk run. Stop five minutes before the end so that everyone can say what they changed their mind about.</p>
+        <p>Four to six people is a comfortable size. Tell them the topic before the start. If they do not know each other, begin with a <To slug="introduce-yourself-in-english">10-second introduction</To> from everyone. Then give each person one minute to open, and let the talk run. Stop five minutes before the end so that everyone can say what they changed their mind about.</p>
         <p>To practice with others, <Rooms>create a voice room</Rooms> and write the topic in its name. As the host you can mute background noise, and people can raise a hand when they want to speak.</p>
       </>
     ),
