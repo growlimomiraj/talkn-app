@@ -31,10 +31,10 @@ export const GUIDES: Guide[] = [
           <thead><tr><th>Way</th><th>Good for</th><th>Weak point</th></tr></thead>
           <tbody>
             <tr><td>Live voice rooms</td><td>Real conversation at any hour, with no planning</td><td>The people and the topic change every time</td></tr>
-            <tr><td>Language exchange</td><td>Regular practice with one person you get to know</td><td>Half the time goes to your language, and partners can disappear</td></tr>
+            <tr><td><To slug="language-exchange">Language exchange</To></td><td>Regular practice with one person you get to know</td><td>Half the time goes to your language, and partners can disappear</td></tr>
             <tr><td>Friends learning English</td><td>Low pressure and easy to arrange</td><td>You may share the same mistakes</td></tr>
             <tr><td>AI voice chat</td><td>Trying sentences with nobody listening</td><td>It is patient in a way people are not</td></tr>
-            <tr><td>Talking to yourself</td><td>Fluency, any time, anywhere</td><td>Nobody asks you a question you did not expect</td></tr>
+            <tr><td><To slug="practice-english-speaking-alone">Talking to yourself</To></td><td>Fluency, any time, anywhere</td><td>Nobody asks you a question you did not expect</td></tr>
           </tbody>
         </table>
         <p>Nobody needs all five. Pick one way with people and one way alone. The first gives you surprise, the second gives you repetition.</p>
@@ -71,7 +71,7 @@ export const GUIDES: Guide[] = [
     title: "Talk to Strangers to Practice English: How to Do It Safely",
     heading: "Talk to strangers to practice English, safely",
     description: "Why strangers make good English practice, how to start the conversation, what to say when it gets quiet, and the safety rules to keep.",
-    updated: "2026-12-29",
+    updated: "2026-12-30",
     related: ["scared-to-speak-english", "english-small-talk", "english-conversation-topics"],
     body: (
       <>
@@ -97,6 +97,7 @@ export const GUIDES: Guide[] = [
           <li>“What does ‘awkward’ mean?”</li>
           <li>“So you moved there for work, is that right?”</li>
         </ul>
+        <p>Which one to use depends on what you missed. Here is <To slug="what-to-say-when-you-dont-understand">what to say when you don’t understand</To>, problem by problem.</p>
         <h2>When it gets quiet</h2>
         <p>Ask about the last thing the person said. If they mentioned a brother, ask about the brother. If that fails, change the subject openly: “Can I ask you something different? What did you eat today?”</p>
         <h2>Safety rules</h2>
@@ -164,7 +165,7 @@ export const GUIDES: Guide[] = [
     title: "Scared to Speak English? 8 Steps That Help",
     heading: "Scared to speak English? Start here",
     description: "If you understand English but freeze when you have to speak, these eight small steps take you from silent listening to real conversation.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["talk-to-strangers-to-practice-english", "practice-english-speaking-alone", "english-small-talk"],
     body: (
       <>
@@ -172,6 +173,7 @@ export const GUIDES: Guide[] = [
         <h2>What the fear usually says</h2>
         <ul>
           <li><b>“They will laugh at my mistakes.”</b> Most people are busy thinking about their own next sentence, especially other learners.</li>
+          <li><b>“I won’t understand them.”</b> Sometimes you won’t, and it is fine to ask: “Sorry, could you say that again?” Before your first conversation, learn two or three lines from <To slug="what-to-say-when-you-dont-understand">what to say when you don’t understand</To>.</li>
           <li><b>“My accent is bad.”</b> Everyone has an accent. The question is whether people understand you.</li>
           <li><b>“I need more grammar first.”</b> You can have a real conversation with the present, the past and “going to”.</li>
         </ul>
@@ -183,7 +185,7 @@ export const GUIDES: Guide[] = [
           <li><b>Send a voice message</b> in English to one friend.</li>
           <li><b>Listen to a live conversation.</b> Join a voice room muted and leave when you like. Nobody expects you to talk.</li>
           <li><b>Write in the chat</b> of that room. You are now part of the conversation.</li>
-          <li><b>Unmute for one prepared sentence.</b> “Hi, I’m Ali from Lahore. I’m a bit nervous, so I’ll mostly listen.”</li>
+          <li><b>Unmute for one prepared sentence.</b> “Hi, I’m Ali from Lahore. I’m a bit nervous, so I’ll mostly listen.” When that feels easy, try a <To slug="introduce-yourself-in-english">10-second introduction</To>.</li>
           <li><b>Ask one question.</b> Asking is easier than answering, and people enjoy being asked.</li>
           <li><b>Stay for ten minutes.</b> By now you will notice that the fear was biggest before you started.</li>
         </ol>
@@ -202,6 +204,234 @@ export const GUIDES: Guide[] = [
         <p>If speaking to anyone, in any language, makes you panic or avoid daily life, a language guide is not enough. Talking to a doctor or counsellor can help.</p>
         <h2>A gentle place to begin</h2>
         <p>DunyaTalk was made with quiet people in mind. You always enter a <Rooms>voice room</Rooms> muted, you can use a nickname, and listening for as long as you like is normal.</p>
+      </>
+    ),
+  },
+  {
+    slug: "what-to-say-when-you-dont-understand",
+    title: "What to Say When You Don’t Understand Someone in English",
+    heading: "What to say when you don’t understand someone in English",
+    description: "Polite ways to ask someone to repeat, slow down or explain in English, sorted by what went wrong, with worked examples and a practice game.",
+    updated: "2026-12-30",
+    related: ["scared-to-speak-english", "talk-to-strangers-to-practice-english", "english-speaking-for-beginners"],
+    body: (
+      <>
+        <p>If you missed everything, say “Sorry, could you say that again?” If you caught part of it, say that part and ask only for the rest: “Sorry, you’re moving when?” The second way is usually better. The other person knows exactly what to repeat, and can hear that you were listening.</p>
+        <p>Asking is normal, and not only for learners. Researchers who studied <Out href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4573759/">informal conversations in 12 languages</Out> found that people stop to fix a problem like this about once every 1.4 minutes on average. They also found that people tend to ask the most specific question they can.</p>
+        <h2>Match the question to the problem</h2>
+        <p>“I don’t understand” is true, but it does not tell the other person how to help. They may say the same thing again, only louder. First notice what went wrong.</p>
+        <table>
+          <thead><tr><th>What went wrong</th><th>What to say</th></tr></thead>
+          <tbody>
+            <tr><td>You heard nothing clearly</td><td>Sorry, could you say that again?</td></tr>
+            <tr><td>You missed one part</td><td>Sorry, the meeting is when?</td></tr>
+            <tr><td>It was too fast</td><td>Could you say that a little more slowly, please?</td></tr>
+            <tr><td>One word is new</td><td>What does “stubborn” mean?</td></tr>
+            <tr><td>You know the words but not the meaning</td><td>What do you mean by “it’s up in the air”?</td></tr>
+            <tr><td>You think you understood, but you are not sure</td><td>So you’re not coming on Friday. Is that right?</td></tr>
+            <tr><td>You stopped following a long story</td><td>Sorry, I’m lost. Can you go back a bit? Who’s Daniel?</td></tr>
+            <tr><td>The sound is bad</td><td>You’re breaking up. Could you say the last part again?</td></tr>
+          </tbody>
+        </table>
+        <h2>One sentence, seven questions</h2>
+        <p>Imagine that a friend says this quickly:</p>
+        <blockquote>My sister’s landlord wants her out by the thirtieth, so she’s looking for a place near the station.</blockquote>
+        <p>Here is a good question for each case.</p>
+        <table>
+          <thead><tr><th>What you caught</th><th>What to ask</th></tr></thead>
+          <tbody>
+            <tr><td>Almost nothing</td><td>Sorry, could you say that again?</td></tr>
+            <tr><td>Only “my sister” and “looking for”</td><td>Sorry, your sister is looking for what?</td></tr>
+            <tr><td>Everything except the date</td><td>Sorry, she has to leave by when?</td></tr>
+            <tr><td>A date, but was it 13 or 30?</td><td>Was that the thirteenth or the thirtieth?</td></tr>
+            <tr><td>Every word, but “landlord” is new to you</td><td>What’s a landlord?</td></tr>
+            <tr><td>Every word, but not the meaning of “wants her out”</td><td>Does “wants her out” mean she has to leave?</td></tr>
+            <tr><td>All of it, you think</td><td>So she has to move by the thirtieth. Is that right?</td></tr>
+          </tbody>
+        </table>
+        <p>Only the first question makes your friend repeat everything. Your friend can answer the others in a few words: “a place to live”, “the thirtieth”, “the person you rent from”.</p>
+        <p>Pairs like thirteen and thirty are easy to mix up, for fluent speakers too. If you are still not sure, ask for the digits: “One three or three zero?”</p>
+        <h2>How to ask about the part you missed</h2>
+        <p>Repeat what you heard, change “I” or “we” to “you”, and put a question word where the missing part was. Let your voice go up at the end.</p>
+        <ul>
+          <li>You hear “We moved here in…” and miss the year. Ask: “Sorry, you moved here when?”</li>
+          <li>You hear “It cost…” and miss the price. Ask: “Sorry, it cost how much?”</li>
+        </ul>
+        <p>Drop the small word before a year, a place or a way to travel: “in 2019” becomes “when”, “in Izmir” becomes “where”, “by boat” becomes “how”.</p>
+        <p>This is not the word order you learned for questions, but English speakers use it all the time for this job. Keep your voice light. In a shocked voice, “It cost how much?” means “That is far too expensive!” The usual order is fine too: “Sorry, how much did it cost?”</p>
+        <h2>Small changes that sound more polite</h2>
+        <table>
+          <thead><tr><th>Instead of</th><th>Say</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>What?</td><td>Sorry?</td><td>“What?” is fine with friends. With other people it can sound annoyed.</td></tr>
+            <tr><td>Repeat, please.</td><td>Could you say that again?</td><td>The first one sounds like a teacher giving an order.</td></tr>
+            <tr><td>I don’t understand you.</td><td>Sorry, I didn’t catch that.</td><td>The first one can sound like a complaint about how they speak.</td></tr>
+            <tr><td>Speak slowly.</td><td>Could you slow down a little, please?</td><td>“Could you” and “a little” turn an order into a request.</td></tr>
+          </tbody>
+        </table>
+        <p>Say “Sorry?” with your voice going up. If your voice goes down, it sounds like an apology, and the other person may not repeat anything. One “sorry” is enough. You have not done anything wrong.</p>
+        <h2>If you still do not understand</h2>
+        <ol>
+          <li><b>Ask for different words.</b> “Could you say it another way?” or “Could you give me an example?”</li>
+          <li><b>Ask to see it.</b> “Could you type that word for me?” Names, places and new words are often easier to read than to hear.</li>
+          <li><b>Ask a yes-or-no question.</b> “I’m still a bit lost. Did she find a place or not?” The answer will be short.</li>
+          <li><b>Decide if it matters.</b> If it was a small detail, say “It’s OK, please go on” and keep listening.</li>
+        </ol>
+        <p>Always check a time, a price, an address or a doctor’s instructions. Say them back: “So that’s Tuesday at 4:15, room 12. Is that right?”</p>
+        <h2>If you already nodded and said yes</h2>
+        <p>Many learners do this. You smile and say “yes, yes”, and then you hear “So what do you think?” Do not guess. Go back:</p>
+        <ul>
+          <li>“Actually, can we go back for a second? I didn’t follow the part about the contract.”</li>
+          <li>“Sorry, I said yes too quickly. What’s happening on Friday?”</li>
+          <li>“Sorry, I think I missed something. Could you say the last part again?”</li>
+        </ul>
+        <p>It feels awkward for a moment. Answering a question you did not understand feels worse.</p>
+        <h2>When a whole group is talking</h2>
+        <p>You cannot stop five people for every word. Wait for a short pause and check the subject, not the details: “Can I check something? Are we still talking about the trip?” If you do not want to interrupt, type the question in the chat. DunyaTalk rooms have a chat that everyone in the room can read, and a button to raise your hand. For more ways to join in, see <To slug="group-discussion-in-english">phrases for group discussions</To>.</p>
+        <h2>A full example</h2>
+        <div className="talk">
+          <p><b>Jonas:</b> Sorry I’m late. My train was held up, and then I realized I’d left my charger at work.</p>
+          <p><b>Mariam:</b> Sorry, your train was what?</p>
+          <p><b>Jonas:</b> Held up. Delayed. We just sat there for half an hour.</p>
+          <p><b>Mariam:</b> Oh, delayed! How annoying. And you left what at work?</p>
+          <p><b>Jonas:</b> My phone charger. I’m at fifteen percent.</p>
+          <p><b>Mariam:</b> Fifteen or fifty?</p>
+          <p><b>Jonas:</b> Fifteen. One five. So if I disappear, that’s why.</p>
+          <p><b>Mariam:</b> OK, got it. Then tell me the important stuff first!</p>
+        </div>
+        <p>Mariam asked three questions, and each one took a few words to answer. She also said “delayed” back to him, so Jonas knew she had understood.</p>
+        <h2>Practice it: the cough game</h2>
+        <p>The goal is to ask without stopping to think. You need a partner and five minutes. Partner A reads a line but coughs or hums instead of saying the words in brackets. Partner B listens without looking at this page and asks for exactly that part. A answers with only the missing words. Change roles after four lines.</p>
+        <table>
+          <thead><tr><th>A says</th><th>B asks</th></tr></thead>
+          <tbody>
+            <tr><td>I’m meeting [my cousin] at six.</td><td>Sorry, you’re meeting who?</td></tr>
+            <tr><td>We moved here in [2019].</td><td>Sorry, you moved here when?</td></tr>
+            <tr><td>I paid [eighty dollars] for the ticket.</td><td>Sorry, you paid how much?</td></tr>
+            <tr><td>I grew up in [Izmir], by the sea.</td><td>Sorry, you grew up where?</td></tr>
+            <tr><td>He has [four] brothers.</td><td>Sorry, he has how many?</td></tr>
+            <tr><td>She was late because of [the snow].</td><td>Sorry, she was late because of what?</td></tr>
+            <tr><td>You need to call [the bank].</td><td>Sorry, I need to call who?</td></tr>
+            <tr><td>We’re going there by [boat].</td><td>Sorry, you’re going there how?</td></tr>
+          </tbody>
+        </table>
+        <p>Next, make your own lines about your real life, so that your partner cannot guess the answer. If you are alone, play a short recording, stop it after one sentence and ask about one part of it out loud. Do ten sentences.</p>
+        <h2>Use it with real people</h2>
+        <p><Rooms>Join a voice room</Rooms> with one goal: ask three of these questions before you leave. You arrive muted, so you can listen first and then ask about something that was really said. If you are lost in every sentence, choose an easier level, and train your ear with <To slug="shadowing-technique">shadowing</To>.</p>
+      </>
+    ),
+  },
+  {
+    slug: "introduce-yourself-in-english",
+    title: "How to Introduce Yourself in English: Examples and Script",
+    heading: "How to introduce yourself in English",
+    description: "One self-introduction at three lengths, from 10 to 60 seconds, with a script to fill in, the questions people ask next and a 5-day practice plan.",
+    updated: "2027-01-01",
+    related: ["english-small-talk", "english-speaking-for-beginners", "talk-to-strangers-to-practice-english"],
+    body: (
+      <>
+        <p>Say hello, say your name, give one or two facts that fit the situation, and finish with a question: “Hi, I’m Hana. I’m from Jordan, and I’m here to practice my English. How about you?” That takes less than ten seconds, and most of the time it is enough. When you have more time, add to it.</p>
+        <h2>One introduction, three lengths</h2>
+        <p>Read each one aloud.</p>
+        <h3>10 seconds</h3>
+        <blockquote>Hi, everyone. I’m Hana, from Amman, in Jordan. I’m here to practice my English. Where are you all from?</blockquote>
+        <h3>30 seconds</h3>
+        <blockquote>Hi, everyone. I’m Hana, from Amman, in Jordan. I work at the front desk of a small hotel, so I use English every day, but it’s always the same ten sentences. I’m here to talk about something other than room keys. In my free time I bake bread, and it’s finally beginning to look like bread. What do you all do?</blockquote>
+        <h3>60 seconds</h3>
+        <blockquote>Hi, everyone. I’m Hana, from Amman, in Jordan. I work at the front desk of a small hotel, so I use English every day, but it’s always the same ten sentences. Last month a guest asked me about the history of the city. In Arabic I can talk about it for an hour. In English all I could say was “It’s very old.” That’s why I’m here. I want to tell people a story, not just give them a room key. In my free time I bake bread, and it’s finally beginning to look like bread. I sometimes stop to look for a word, so please give me a second when that happens. Has anyone here been to Jordan?</blockquote>
+        <table>
+          <thead><tr><th>Length</th><th>Words</th><th>What is in it</th><th>When to use it</th></tr></thead>
+          <tbody>
+            <tr><td>10 seconds</td><td>About 20</td><td>Name, place, reason, question</td><td>You join a group or meet one new person</td></tr>
+            <tr><td>30 seconds</td><td>About 60</td><td>The same, plus your work or studies and one interest</td><td>A class, a club, a first call with a partner</td></tr>
+            <tr><td>60 seconds</td><td>About 120</td><td>The same, plus one short story and one thing people should know</td><td>Someone says “Tell us about yourself” and everyone gets a turn</td></tr>
+          </tbody>
+        </table>
+        <p>The word counts are for a calm speed of about two words a second. If yours is much longer, cut a fact. Do not speak faster. With one person, say “Hi” and “Where are you from?” instead.</p>
+        <h2>Write your own</h2>
+        <p>Choose one sentence from each line and change the words in bold.</p>
+        <ol>
+          <li><b>Name:</b> “Hi, I’m <b>Hana</b>.” / “I’m <b>Mehmet</b>, but everyone calls me <b>Memo</b>.”</li>
+          <li><b>Place:</b> “I’m from <b>Amman</b>.” / “I’m from <b>Peru</b>, but I live in <b>Madrid</b> now.”</li>
+          <li><b>Work or study:</b> “I work in <b>a hotel</b>.” / “I’m studying <b>law</b>.” / “I’m looking for a job in <b>sales</b>.”</li>
+          <li><b>Reason:</b> “I’m here because I want to <b>speak more</b>.”</li>
+          <li><b>Interest:</b> “In my free time I <b>bake bread</b>.”</li>
+          <li><b>Question:</b> “How about you?” / “What do you do?”</li>
+        </ol>
+        <p>For 10 seconds, use lines 1, 2, 4 and 6. For 30 seconds, use all six and add a detail to lines 3, 4 and 5. For 60 seconds, add a short story about something that really happened to you.</p>
+        <p>In a conversation, the question at the end matters most, because it gives the other person something to say. When people in a class or a meeting take turns, you can stop after your facts.</p>
+        <p>When the other person tells you their name, say “Nice to meet you, Leo.” If they say it first, say “Nice to meet you too.”</p>
+        <h3>Make one fact specific</h3>
+        <p>“I like music” is true for almost everyone, so it is hard to remember or ask about. A small, real detail helps.</p>
+        <table>
+          <thead><tr><th>Too general</th><th>Easier to ask about</th></tr></thead>
+          <tbody>
+            <tr><td>I like music.</td><td>I play the drums, and all my neighbors know it.</td></tr>
+            <tr><td>I’m a student.</td><td>I’m studying to be a vet, and I’m a little afraid of horses.</td></tr>
+          </tbody>
+        </table>
+        <h2>Prepare for the next question</h2>
+        <p>It is easy to say your introduction well and then freeze at the first question. But you can guess many questions, because they come from what you said. Have two sentences ready for each fact.</p>
+        <table>
+          <thead><tr><th>You said</th><th>They may ask</th><th>You can answer</th></tr></thead>
+          <tbody>
+            <tr><td>I’m from Amman.</td><td>What’s it like there?</td><td>It’s big and busy, with a lot of hills. The food is great.</td></tr>
+            <tr><td>I work at a hotel.</td><td>Do you like it?</td><td>Mostly, yes. I like the guests, but I don’t like the night shifts.</td></tr>
+            <tr><td>I bake bread.</td><td>How did you get into that?</td><td>The bakery on my street closed. I missed the bread, so I tried to make it.</td></tr>
+            <tr><td>I’m here to practice.</td><td>How long have you been learning English?</td><td>Since school, but I only started using it every day in this job.</td></tr>
+          </tbody>
+        </table>
+        <p>“How did you get into that?” means “How did you start?”</p>
+        <h2>Help people catch your name</h2>
+        <p>You probably say your name fast, and the other person may be hearing it for the first time. A <Out href="https://www.cmu.edu/student-success/other-resources/handouts/lang-supp-pdfs/saying-your-name-clearly-new.pdf">handout from Carnegie Mellon University</Out> advises you to slow down, say each syllable clearly and pause between the parts of your name.</p>
+        <p>If people still do not catch it, show them how it sounds: “It’s Joaquín. You say it wah-KEEN.” (The capitals show the strong part.)</p>
+        <p>You do not need an English name. If someone says yours wrong and it matters to you, say it again slowly. In an online call, use the same name as your display name, so people can read it too.</p>
+        <h2>Change it for the situation</h2>
+        <ul>
+          <li><b>A class:</b> “Hi, I’m Daniela. I’m in my second year of nursing school. I’m taking this class because most of my textbooks are in English, and I read them very slowly.”</li>
+          <li><b>A new job:</b> “Hi, I don’t think we’ve met. I’m Hana. I started at the front desk on Monday.”</li>
+          <li><b>A party:</b> “Hi, I’m Hana. I’m Leo’s neighbor. How do you know Leo?”</li>
+          <li><b>A job interview:</b> there, “Tell me about yourself” is a question about your work. “I’ve worked at a hotel front desk for three years, and I’d like to move into event planning.”</li>
+        </ul>
+        <h2>Sentences to change</h2>
+        <table>
+          <thead><tr><th>Instead of</th><th>Say</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Myself Ravi.</td><td>I’m Ravi.</td><td>You may hear the first one in South Asia. In other places it sounds like a mistake.</td></tr>
+            <tr><td>Nice to meet you again.</td><td>Nice to see you again.</td><td>Use “meet” only the first time.</td></tr>
+            <tr><td>I’m having two sisters.</td><td>I have two sisters.</td><td>Do not use “having” for people or things you have. “I’m having lunch” is fine, because that is an action.</td></tr>
+            <tr><td>I’m interesting in films.</td><td>I’m interested in films.</td><td>Films are interesting, so you are interested in them.</td></tr>
+            <tr><td>Sorry for my bad English.</td><td>I’m still learning, so please tell me if I’m not clear.</td><td>The first one is only an apology. The second one tells people how to help you.</td></tr>
+          </tbody>
+        </table>
+        <h2>What to leave out with strangers</h2>
+        <p>Online, a first name or a nickname is enough. Say “a small hotel”, not its name. Say your city, not your street. If you are under 18, your country is enough. Keep your full name, school, phone number and address to yourself. Here is more on <To slug="talk-to-strangers-to-practice-english">talking to strangers safely</To>.</p>
+        <h2>A full example</h2>
+        <p>Hana joins a voice room where two people are already talking.</p>
+        <div className="talk">
+          <p><b>Hana:</b> Hi, I’m Hana, from Jordan. I just joined. What are we talking about?</p>
+          <p><b>Tomás:</b> Hi, Hana! I’m Tomás, and this is Mei. We’re talking about our first jobs. What do you do?</p>
+          <p><b>Hana:</b> I work at the front desk of a small hotel. It’s mostly keys and taxis. What was your first job, Tomás?</p>
+          <p><b>Tomás:</b> I sold ice cream on the beach.</p>
+          <p><b>Hana:</b> That sounds fun! Did you eat a lot of it?</p>
+          <p><b>Tomás:</b> For about a week. After that I couldn’t even look at it.</p>
+          <p><b>Mei:</b> Hana, what’s the strangest thing a guest has ever asked you?</p>
+          <p><b>Hana:</b> Let me think. One man asked me to make the birds outside stop singing.</p>
+        </div>
+        <p>Hana used the short version, and the hotel came out later, in an answer. An introduction only has to start the conversation. For what comes after it, see <To slug="english-small-talk">small talk questions and answers</To>.</p>
+        <h2>A 5-day plan</h2>
+        <p>You need about 10 minutes a day. Learn the order of your facts, not every word. If you learn it like a poem, one forgotten word can stop you.</p>
+        <table>
+          <thead><tr><th>Day</th><th>What to do</th><th>You are done when</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Write your 30-second version. Say it aloud with a timer.</td><td>It takes between 25 and 35 seconds.</td></tr>
+            <tr><td>2</td><td>Cut it to 10 seconds. Do not write this one.</td><td>You have said it three times without looking.</td></tr>
+            <tr><td>3</td><td>Write one likely question for each fact. Answer them aloud.</td><td>You have two sentences for each question.</td></tr>
+            <tr><td>4</td><td>Add a short story to make the 60-second version. Record it.</td><td>You have listened once and can hear your name clearly.</td></tr>
+            <tr><td>5</td><td>Introduce yourself to a real person.</td><td>You have asked one question about something they said.</td></tr>
+          </tbody>
+        </table>
+        <p>For day 5, <Rooms>join a voice room</Rooms>. You arrive muted, so listen first, then unmute in a pause or raise your hand. Every new room is another chance to say the same few sentences, and they should start to feel easier.</p>
       </>
     ),
   },
@@ -293,7 +523,7 @@ export const GUIDES: Guide[] = [
     title: "English Small Talk: Questions, Answers and Phrases",
     heading: "English small talk: questions, answers and phrases",
     description: "How to start, continue and end small talk in English, with example questions, natural answers and a full sample conversation.",
-    updated: "2026-12-29",
+    updated: "2027-01-01",
     related: ["english-conversation-topics", "talk-to-strangers-to-practice-english", "english-speaking-for-beginners"],
     body: (
       <>
@@ -345,7 +575,7 @@ export const GUIDES: Guide[] = [
           <p><b>Omar:</b> She wins. Well, I should try to sleep. It was nice talking to you.</p>
           <p><b>Elif:</b> You too. Good luck with that!</p>
         </div>
-        <p>Neither of them said anything clever. They noticed a detail, the tea, and stayed with it.</p>
+        <p>Neither of them said anything clever. They noticed a detail, the tea, and stayed with it. You can also prepare a detail about yourself: see <To slug="introduce-yourself-in-english">how to introduce yourself</To>.</p>
         <h2>Practice</h2>
         <p>Do three openings this week with three different people. The start of a conversation in a <Rooms>voice room</Rooms> is small talk every time, so it is a quick way to repeat it.</p>
       </>
@@ -356,7 +586,7 @@ export const GUIDES: Guide[] = [
     title: "How to Find an English Speaking Partner Online for Free",
     heading: "How to find an English speaking partner for free",
     description: "Where to find an English speaking partner, a message you can copy, how to run the first call, and how to keep a partner for months.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["language-exchange", "practice-english-speaking-online-free", "talk-to-strangers-to-practice-english"],
     body: (
       <>
@@ -368,6 +598,7 @@ export const GUIDES: Guide[] = [
           <li><b>People you already know.</b> A classmate or colleague who also wants to improve is the most reliable partner.</li>
           <li><b>Voice rooms.</b> Talk to several people, notice who is easy to talk to, then follow them. You hear each other before you agree to anything.</li>
           <li><b>Language exchange sites.</b> Best if somebody is learning your language. See <To slug="language-exchange">how a language exchange works</To>.</li>
+          <li><b>People taking the same exam.</b> If you are preparing for IELTS, ask in your study group, or open a voice room with “IELTS” in its name. You can take turns being the examiner in a <To slug="ielts-speaking-practice">timed mock test</To>.</li>
           <li><b>Local groups.</b> Libraries, universities and cafés in many cities run free conversation evenings.</li>
         </ul>
         <h2>A first message you can copy</h2>
@@ -375,7 +606,7 @@ export const GUIDES: Guide[] = [
         <p>It works because it is specific. The person knows the time, the length and that they can say no after one call.</p>
         <h2>The first call</h2>
         <ol>
-          <li><b>5 minutes:</b> small talk.</li>
+          <li><b>5 minutes:</b> <To slug="english-small-talk">small talk</To>. If you have never talked before, start with a <To slug="introduce-yourself-in-english">30-second introduction</To> each.</li>
           <li><b>15 minutes:</b> one topic you both chose before. <To slug="english-conversation-topics">These questions</To> can help.</li>
           <li><b>3 minutes:</b> each person gives one correction and says one thing that was good.</li>
           <li><b>2 minutes:</b> fix the next time before you hang up.</li>
@@ -399,7 +630,7 @@ export const GUIDES: Guide[] = [
     title: "How to Improve English Speaking Skills at Home: 30-Day Plan",
     heading: "How to improve your English speaking skills at home",
     description: "A free 30-day plan to improve your English speaking at home: what to do each week, what to skip, and how to measure progress.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["practice-english-speaking-alone", "shadowing-technique", "practice-english-speaking-online-free"],
     body: (
       <>
@@ -451,7 +682,7 @@ export const GUIDES: Guide[] = [
           <li>Watching videos about speaking in place of speaking</li>
         </ul>
         <h2>After the 30 days</h2>
-        <p>Keep the two parts that helped most and drop the rest. For most people that means one short daily exercise and two conversations a week.</p>
+        <p>Keep the two parts that helped most and drop the rest. For most people that means one short daily exercise and two conversations a week. If you are taking IELTS, this <To slug="ielts-speaking-practice">7-day speaking plan</To> gets you used to the timing of the test.</p>
       </>
     ),
   },
@@ -501,62 +732,126 @@ export const GUIDES: Guide[] = [
     slug: "ielts-speaking-practice",
     title: "IELTS Speaking Practice Online Free: Format, Questions, Plan",
     heading: "IELTS speaking practice you can do for free",
-    description: "The three parts of the IELTS Speaking test, how it is scored, practice questions for each part, and how to run a mock test with a partner.",
+    description: "Practice questions for all three parts of IELTS Speaking, a Part 2 answer with the notes behind it, a 7-day plan and a checklist for your recordings.",
     updated: "2026-12-29",
     related: ["english-conversation-topics", "english-speaking-partner", "improve-english-speaking-skills"],
     body: (
       <>
-        <p>The IELTS Speaking test is a conversation of 11 to 14 minutes with an examiner. It is the same for Academic and General Training. You cannot learn the answers in advance, but you can get used to the shape of the test, and that removes a lot of stress.</p>
+        <p>You can prepare for IELTS Speaking without paying anyone. Answer practice questions out loud, record yourself, and do a timed mock test with a partner. This page gives you the questions, example answers and a 7-day plan.</p>
         <h2>The three parts</h2>
+        <p>The test is a conversation of 11 to 14 minutes with an examiner. It is the same for Academic and General Training.</p>
         <table>
           <thead><tr><th>Part</th><th>Time</th><th>What happens</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>4 to 5 minutes</td><td>Questions about you: home, family, work, study, interests</td></tr>
-            <tr><td>2</td><td>3 to 4 minutes</td><td>A card with a topic. One minute to prepare, then you speak for one to two minutes</td></tr>
+            <tr><td>2</td><td>3 to 4 minutes</td><td>A card with a topic. One minute to prepare, then you speak for one to two minutes. The examiner may ask a short question or two at the end</td></tr>
             <tr><td>3</td><td>4 to 5 minutes</td><td>A deeper discussion connected to the Part 2 topic</td></tr>
           </tbody>
         </table>
+        <p>The examiner is a real person. You meet face to face or <Out href="https://takeielts.britishcouncil.org/what-is-ielts/how-it-works/test-format/speaking">by video call</Out>, depending on where and how you take the test, and the test is recorded.</p>
         <h2>How it is scored</h2>
-        <p>Four things count equally: fluency and coherence, vocabulary (called lexical resource), the range and accuracy of your grammar, and pronunciation. Your opinions are not scored, and neither is having a British or American accent. Check the <Out href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking">official format page</Out> before your test, because details can change.</p>
-        <h2>Practice questions</h2>
-        <p>We wrote these for practice. They are not real test questions.</p>
+        <p>Four things <Out href="https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail">count equally</Out>: fluency and coherence, vocabulary (called lexical resource), the range and accuracy of your grammar, and pronunciation. Your opinions are not scored, and you do not need a British or American accent. Check the <Out href="https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-speaking">official format page</Out> before your test.</p>
+        <h2>Practice questions and example answers</h2>
+        <p>We wrote these for practice. Real cards use everyday topics like these, but do not expect the same ones.</p>
         <h3>Part 1</h3>
-        <ul>
+        <ol>
           <li>Do you live in a house or an apartment? What do you like about it?</li>
           <li>How often do you cook?</li>
           <li>What kind of weather do you prefer?</li>
           <li>Did you enjoy school as a child?</li>
-        </ul>
+          <li>Is there a park near your home?</li>
+          <li>Do you prefer calls or text messages?</li>
+          <li>What do you do on your way to work or school?</li>
+          <li>When did you last buy new clothes?</li>
+        </ol>
         <p>Aim for two or three sentences: the answer, a reason and a small example.</p>
+        <ul>
+          <li><b>Too short:</b> “How often do you cook?” “Sometimes.”</li>
+          <li><b>Better:</b> “Most evenings, actually. I share an apartment with two friends, and I’m the only one who can cook. It’s usually something quick, like lentils and rice.”</li>
+        </ul>
         <h3>Part 2</h3>
-        <blockquote>Describe a skill you learned outside school. You should say what it was, how you learned it, how long it took, and explain why it was important to you.</blockquote>
-        <blockquote>Describe a place where you go to relax. You should say where it is, how often you go, what you do there, and explain why it helps you relax.</blockquote>
-        <p>In your minute of preparation, write key words and not sentences. Four words are enough for two minutes.</p>
+        <ul>
+          <li><b>A skill:</b> Describe something practical that another person taught you. You should say what it was, how they taught you, how long it took, and explain why it was important to you.</li>
+          <li><b>A place:</b> Describe a spot in your town where you like to spend an hour on your own. You should say where it is, how you found it, what you do there, and explain why you like being there alone.</li>
+          <li><b>A meal:</b> Describe a meal you remember well. You should say when it was, who was there, what you ate, and explain why you still remember it.</li>
+          <li><b>A problem:</b> Describe a small problem at home that you managed to solve. You should say what the problem was, how you noticed it, what you tried, and explain how you felt when it was solved.</li>
+          <li><b>Advice:</b> Describe some good advice you received. You should say who gave it to you, why you needed it, what you did, and explain why it was good advice.</li>
+        </ul>
+        <p>In your minute of preparation, write key words and not sentences. Here is the skill card.</p>
+        <p><b>The notes:</b> fix bikes / uncle’s shop, tire story / 2 months, brakes / not afraid to try</p>
+        <blockquote>
+          <p>I’d like to talk about fixing bikes. I learned how when I was about fifteen, and it wasn’t really planned. My uncle has a small repair shop, and one summer his assistant left, so he asked me to help.</p>
+          <p>At first I just cleaned parts and handed him tools. He didn’t explain much. He just said, “Watch my hands.” So I watched, and after a week or so he gave me an old bike and told me to change the tire on my own. It took me nearly an hour, and then I found out I’d put it on backward. He thought that was very funny.</p>
+          <p>It was about two months before I could do the basic jobs without asking him. Brakes were the hardest part, because if you get them wrong, somebody can get hurt.</p>
+          <p>Why was it important to me? Well, partly it’s practical. I ride to college every day, and I haven’t paid for a repair in years. But the bigger reason is that it changed how I feel about problems. Before that summer, if something broke, I waited for an adult. Now I think, OK, let me open it up and take a look. Last year I even fixed our washing machine. Well, my brother helped a bit. So the skill was fixing bikes, but what I really learned was not to be afraid to try.</p>
+        </blockquote>
+        <p>Read it aloud with a timer. At about 120 words a minute it takes a little under two minutes. Notice what it does:</p>
+        <ul>
+          <li><b>It follows the card.</b> Each note answers one point on the card, in the same order.</li>
+          <li><b>It tells one small story.</b> The tire story takes about twenty seconds and needs only easy words.</li>
+          <li><b>It mixes tenses for a reason:</b> “I watched” for the story, “I’d put it on backward” for something earlier, “I haven’t paid for a repair in years” for the time up to now.</li>
+          <li><b>It corrects itself and moves on:</b> “Well, my brother helped a bit.”</li>
+        </ul>
+        <p>Do not learn it by heart. Write four notes of your own for the same card.</p>
         <h3>Part 3</h3>
+        <p><b>After the skill card:</b></p>
         <ul>
           <li>Why do some adults stop learning new things?</li>
           <li>Is practical knowledge valued enough in your country?</li>
           <li>How might the way people learn change in the future?</li>
         </ul>
-        <p>Give an opinion, a reason, an example, and then another side: “On the other hand…”</p>
+        <p><b>After the place card:</b></p>
+        <ul>
+          <li>Do people in cities have enough places to relax?</li>
+          <li>Why do some people find it hard to do nothing?</li>
+          <li>Will people have more free time in the future, or less?</li>
+        </ul>
+        <p>Give an opinion, a reason, an example, and then another side. For the first question:</p>
+        <blockquote>I think it’s mostly about time. Once people have a job and children, learning feels like a luxury. For example, my mother always wanted to learn to drive, but for years something else came first. On the other hand, some people have plenty of time and still avoid it, probably because nobody enjoys being a beginner again.</blockquote>
+        <h2>If you do not understand a question</h2>
+        <p>Ask. IDP, one of the organizations that run IELTS, says <Out href="https://ielts.idp.com/prepare/article-how-to-answer-all-questions-in-ielts-speaking">you can ask the examiner to repeat a question</Out>. “Sorry, could you say that again, please?” is enough. Do it when you need it, not every time.</p>
+        <h2>A 7-day plan</h2>
+        <p>One week will not change your level of English. It gets you used to the timing and shows you what to work on.</p>
+        <table>
+          <thead><tr><th>Day</th><th>What to do</th><th>Minutes</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Record a first test alone: all eight Part 1 questions, the place card and its Part 3 questions. Do not listen yet</td><td>15</td></tr>
+            <tr><td>2</td><td>Part 1: answer ten questions from our topic list, two or three sentences each. Then do them again with new examples</td><td>10</td></tr>
+            <tr><td>3</td><td>Part 2: the meal card three times, with one minute for notes before the first try only</td><td>10</td></tr>
+            <tr><td>4</td><td>Part 2: the skill card and the problem card, once each, recorded. Listen to one of them</td><td>10</td></tr>
+            <tr><td>5</td><td>Part 3: the three questions after the skill card. Then answer them again with a different opinion or example</td><td>10</td></tr>
+            <tr><td>6</td><td>A full mock test with a partner: eight new questions from the topic list for Part 1, then the advice card. No partner? Record it alone</td><td>30</td></tr>
+            <tr><td>7</td><td>Listen to day 1 and day 6 with the checklist below. Choose one thing to work on next week</td><td>30</td></tr>
+          </tbody>
+        </table>
+        <p>For days 2 and 6, use the beginner questions in <To slug="english-conversation-topics">100 English conversation questions</To>. If you have more than a week, repeat the plan with other cards. IELTS publishes <Out href="https://ielts.org/cdn/ielts-downloadable-assets/ielts-sample-tests/ielts-speaking-sample-tasks-2023.pdf">official sample tasks</Out> (PDF).</p>
         <h2>Run a mock test with a partner</h2>
         <ol>
-          <li>One person is the examiner and only reads the questions and watches the clock.</li>
+          <li>One person is the examiner, who only asks questions and watches the clock. Record it on a phone, but only if everyone in the room agrees.</li>
+          <li>Keep each part to its real length. If answers run out early, the examiner asks “Why?” or “Can you give an example?” until the time is up.</li>
+          <li>For Part 3, the examiner makes up questions about the card. These beginnings fit most topics: “Why do some people…?”, “Is it better to…?” and “How might this change…?”</li>
           <li>Do all three parts without stopping for corrections.</li>
-          <li>Record it, if you both agree.</li>
-          <li>Listen back and give one comment for each of the four criteria.</li>
-          <li>Change roles. You learn a lot from being the examiner.</li>
+          <li>Change roles.</li>
         </ol>
-        <p>A partner cannot give you a reliable band score. Use the mock test to get used to the time and the pressure.</p>
+        <p>A partner cannot give you a reliable band score.</p>
+        <h2>A checklist for your recording</h2>
+        <table>
+          <thead><tr><th>What is scored</th><th>Ask yourself</th></tr></thead>
+          <tbody>
+            <tr><td>Fluency and coherence</td><td>How long did I speak in Part 2? How many times did I stop and start a sentence again?</td></tr>
+            <tr><td>Vocabulary</td><td>Which word did I use too often? When a word was missing, did I explain it another way?</td></tr>
+            <tr><td>Grammar</td><td>Did I join ideas with “because”, “if” and “which”, or were all my sentences short? Which mistake did I make more than once?</td></tr>
+            <tr><td>Pronunciation</td><td>Play 30 seconds for a friend. Which words did they not catch?</td></tr>
+          </tbody>
+        </table>
+        <p>Then compare what you heard with the <Out href="https://ielts.org/cdn/ielts-downloadable-assets/ielts-guidance-and-support/ielts-guides/ielts-speaking-band-descriptors.pdf">official band descriptors</Out> (PDF).</p>
         <h2>Habits that cost marks</h2>
         <ul>
           <li><b>Memorized answers.</b> Examiners recognize them, and they rarely fit the question.</li>
-          <li><b>Answers of one word</b> in Part 1.</li>
           <li><b>Rare words used wrongly.</b> A simple word in the right place is better.</li>
-          <li><b>Stopping at each mistake.</b> Correct yourself quickly and continue.</li>
         </ul>
         <h2>Find someone to practice with</h2>
-        <p>Create a <Rooms>DunyaTalk room</Rooms> called “IELTS Part 2 practice”, set two to four seats, and take turns. No partner yet? Read <To slug="english-speaking-partner">how to find an English speaking partner</To>.</p>
+        <p>Create a <Rooms>DunyaTalk room</Rooms> called “IELTS Part 2 practice”, set two to four seats, and take turns. No partner yet? Read <To slug="english-speaking-partner">how to find an English speaking partner</To>, or start with <To slug="practice-english-speaking-alone">exercises you can do alone</To>.</p>
         <p className="meta">DunyaTalk is not connected to IELTS or its owners.</p>
       </>
     ),
@@ -566,7 +861,7 @@ export const GUIDES: Guide[] = [
     title: "Group Discussion in English: Phrases, Topics and Rules",
     heading: "Group discussion in English: phrases, topics and how to join in",
     description: "Useful phrases for group discussions in English, 20 topics, how to join when others talk fast, and how to lead a good discussion.",
-    updated: "2026-12-29",
+    updated: "2027-01-02",
     related: ["english-conversation-topics", "english-small-talk", "scared-to-speak-english"],
     body: (
       <>
@@ -593,6 +888,7 @@ export const GUIDES: Guide[] = [
           <li>Start with the last speaker’s idea: “You said phones are the problem. I think…”</li>
           <li>Say your point first and the reason after. If you are interrupted, the point is already out.</li>
           <li>Ask a question if you have no opinion. It counts as taking part.</li>
+          <li>If you get lost, wait for a pause and check the subject: “Are we still talking about rent?” There are more questions like this in <To slug="what-to-say-when-you-dont-understand">what to say when you don’t understand</To>.</li>
         </ol>
         <h2>20 topics</h2>
         <h3>Easier</h3>
@@ -610,7 +906,7 @@ export const GUIDES: Guide[] = [
           <li>Use names, build on what others said, and offer to summarize at the end.</li>
         </ul>
         <h2>How to lead one</h2>
-        <p>Four to six people is a comfortable size. Tell them the topic before the start, give each person one minute to open, then let the talk run. Stop five minutes before the end so that everyone can say what they changed their mind about.</p>
+        <p>Four to six people is a comfortable size. Tell them the topic before the start. If they do not know each other, begin with a <To slug="introduce-yourself-in-english">10-second introduction</To> from everyone. Then give each person one minute to open, and let the talk run. Stop five minutes before the end so that everyone can say what they changed their mind about.</p>
         <p>To practice with others, <Rooms>create a voice room</Rooms> and write the topic in its name. As the host you can mute background noise, and people can raise a hand when they want to speak.</p>
       </>
     ),
@@ -619,71 +915,146 @@ export const GUIDES: Guide[] = [
     slug: "english-speaking-for-beginners",
     title: "English Speaking Practice for Beginners: First Sentences",
     heading: "English speaking practice for beginners",
-    description: "Start speaking English with simple sentences: introduce yourself, ask questions, ask for help, and follow a 7-day beginner plan.",
-    updated: "2026-12-29",
+    description: "Your first English sentences, seven common questions with answers, two short conversations, six mistakes to fix and a 7-day plan of 10 minutes a day.",
+    updated: "2027-01-01",
     related: ["english-small-talk", "practice-english-speaking-alone", "scared-to-speak-english"],
     body: (
       <>
-        <p>You do not need many words to start. You need a few sentences that you can say without thinking. Read each one aloud three times. Then change it so it is true for you.</p>
+        <p>You can start speaking English with very little: five sentences about yourself, answers to seven common questions, and a few sentences that ask for help. That is enough for a short first conversation. All of them are on this page, with a 7-day plan at the end. Read each sentence aloud three times. Then change it so it is true for you.</p>
         <h2>1. Say who you are</h2>
+        <p>Change the words in bold.</p>
         <ul>
           <li>Hello, my name is <b>Amina</b>.</li>
-          <li>I am from <b>Pakistan</b>. I live in <b>Lahore</b>.</li>
-          <li>I am a <b>student</b>. / I work in a <b>shop</b>.</li>
+          <li>I’m from <b>Pakistan</b>, and I live in <b>Lahore</b>.</li>
+          <li>I’m a <b>student</b>. / I work in a <b>store</b>.</li>
           <li>I speak <b>Urdu</b> and a little English.</li>
           <li>I like <b>cooking</b> and <b>cricket</b>.</li>
         </ul>
-        <h2>2. Ask the same things</h2>
+        <p>No job and not a student? Say “I’m looking for a job”, “I take care of my children” or “I’m retired”.</p>
+        <p>When you speak, use short forms: “I’m”, “it’s”, “don’t”. “I am” is correct too, but “I’m” is what you will usually hear.</p>
+        <p>When these five sentences are easy, learn how to turn them into <To slug="introduce-yourself-in-english">a 10-, 30- or 60-second introduction</To>.</p>
+        <h2>2. Answer the seven questions people ask first</h2>
+        <p>Learn the short answer first. When it feels easy, use the longer one.</p>
+        <table>
+          <thead><tr><th>Question</th><th>Short answer</th><th>Longer answer</th></tr></thead>
+          <tbody>
+            <tr><td>How are you?</td><td>Good, thanks.</td><td>Good, thanks. And you?</td></tr>
+            <tr><td>What’s your name?</td><td>Amina.</td><td>I’m Amina. What’s your name?</td></tr>
+            <tr><td>Where are you from?</td><td>Pakistan.</td><td>I’m from Pakistan. I live in Lahore. And you?</td></tr>
+            <tr><td>What do you do?</td><td>I’m a student.</td><td>I’m a student. I study biology. What about you?</td></tr>
+            <tr><td>What do you like to do?</td><td>I like cooking.</td><td>I like cooking. I often cook with my sister. What about you?</td></tr>
+            <tr><td>Why are you learning English?</td><td>For my job.</td><td>For my job. Some of our customers speak English. And you?</td></tr>
+            <tr><td>How long have you been learning English?</td><td>Six months.</td><td>Six months. I study at home in the evening. Are you learning too?</td></tr>
+          </tbody>
+        </table>
+        <p>The longer answers all work the same way: answer, add one small fact if you can, then ask a question back. “And you?” is enough. These two words keep a conversation alive. For more examples, see <To slug="english-small-talk">small talk questions and answers</To>.</p>
+        <p>The last question has difficult grammar, but you do not need that grammar to answer it. When you hear “how long”, say how many months or years.</p>
+        <h2>3. Know the same question in other words</h2>
+        <p>You learn one question, and then a real person uses different words. These are common:</p>
+        <table>
+          <thead><tr><th>You know</th><th>You may hear</th></tr></thead>
+          <tbody>
+            <tr><td>How are you?</td><td>How’s it going? / How are you doing?</td></tr>
+            <tr><td>What do you do?</td><td>What do you do for work? / Do you work or study?</td></tr>
+            <tr><td>What do you like to do?</td><td>What do you do for fun? / What do you do in your free time?</td></tr>
+          </tbody>
+        </table>
+        <p>Be careful with these questions. They sound close, but they are different:</p>
         <ul>
-          <li>What is your name?</li>
-          <li>Where are you from?</li>
-          <li>What do you do?</li>
-          <li>What do you like?</li>
+          <li>“What do you <b>do</b>?” is about your job. “What are you <b>doing</b>?” is about now.</li>
+          <li>“How are you <b>doing</b>?” means “How are you?” Say “Good, thanks.”</li>
+          <li>“How <b>old</b> are you?” is about your age. Say “I’m 25.” Do not ask this when you meet someone new.</li>
+          <li>“Where are you <b>from</b>?” is about your country or city. “Where are you <b>calling from</b>?” is about where you are now.</li>
         </ul>
-        <p>To give a question back, say “And you?” These two words keep a conversation alive.</p>
-        <h2>3. Ask for help</h2>
+        <h2>4. Ask for help</h2>
         <p>These are the most useful sentences on this page.</p>
         <ul>
           <li>Sorry, I don’t understand.</li>
-          <li>Please speak slowly.</li>
-          <li>Can you repeat that, please?</li>
-          <li>What does this word mean?</li>
-          <li>How do you say this in English?</li>
+          <li>Can you say that again, please?</li>
+          <li>Can you speak more slowly, please?</li>
+          <li>What does “<b>lake</b>” mean?</li>
+          <li>How do you say that in English?</li>
+          <li>Let me think.</li>
         </ul>
-        <h2>4. Talk about today, yesterday and tomorrow</h2>
+        <p>Asking for help is not failing. A1 is the first of the six main levels of the European language scale. In its <Out href="https://europass.europa.eu/system/files/2020-05/CEFR%20self-assessment%20grid%20EN.pdf">official description</Out>, the other person repeats things, speaks slowly and helps you find your words. When these sentences feel easy, learn <To slug="what-to-say-when-you-dont-understand">how to ask about only the part you missed</To>.</p>
+        <h2>5. Talk about today, yesterday and tomorrow</h2>
         <table>
           <thead><tr><th>When</th><th>Example</th></tr></thead>
           <tbody>
             <tr><td>Every day</td><td>I drink tea in the morning.</td></tr>
-            <tr><td>Now</td><td>I am drinking tea.</td></tr>
+            <tr><td>Now</td><td>I’m drinking tea.</td></tr>
             <tr><td>Yesterday</td><td>I drank tea with my friend.</td></tr>
-            <tr><td>Tomorrow</td><td>I am going to drink tea with my friend.</td></tr>
+            <tr><td>Tomorrow</td><td>I’m going to drink tea with my friend.</td></tr>
           </tbody>
         </table>
         <p>With these four you can talk about most of your life.</p>
-        <h2>5. A short conversation</h2>
+        <h2>6. Read two short conversations</h2>
+        <h3>From hello to goodbye</h3>
         <div className="talk">
-          <p><b>A:</b> Hello! What is your name?</p>
-          <p><b>B:</b> My name is Bilal. And you?</p>
-          <p><b>A:</b> I am Lucía. Where are you from?</p>
-          <p><b>B:</b> I am from Karachi. It is a big city. Where are you from?</p>
-          <p><b>A:</b> I am from Colombia. Do you like Karachi?</p>
-          <p><b>B:</b> Yes. The food is very good. Sorry, please speak slowly.</p>
-          <p><b>A:</b> Of course! What food do you like?</p>
+          <p><b>Lucía:</b> Hi! I’m Lucía. What’s your name?</p>
+          <p><b>Bilal:</b> My name is Bilal. Nice to meet you.</p>
+          <p><b>Lucía:</b> Nice to meet you too. Where are you from?</p>
+          <p><b>Bilal:</b> I’m from Pakistan. I live in Karachi. And you?</p>
+          <p><b>Lucía:</b> I’m from Colombia. What do you do?</p>
+          <p><b>Bilal:</b> I work in a store. I sell phones. What about you?</p>
+          <p><b>Lucía:</b> I’m a nurse. Do you like your job?</p>
+          <p><b>Bilal:</b> Yes, I do. I talk to a lot of people.</p>
+          <p><b>Lucía:</b> That’s nice!</p>
+          <p><b>Bilal:</b> Sorry, I have to go now. It was nice talking to you.</p>
+          <p><b>Lucía:</b> You too. Bye, Bilal!</p>
         </div>
-        <p>Read A and answer as yourself. Then change roles.</p>
+        <p>Read both parts aloud. Then cover Bilal’s lines and answer as yourself.</p>
+        <h3>When you get stuck</h3>
+        <div className="talk">
+          <p><b>Sara:</b> So, Minh, what do you do for fun?</p>
+          <p><b>Minh:</b> Sorry, can you say that again, please?</p>
+          <p><b>Sara:</b> Sure. What do you like to do in your free time?</p>
+          <p><b>Minh:</b> Ah, OK! I like… let me think. I go in the water. How do you say that in English?</p>
+          <p><b>Sara:</b> Swimming?</p>
+          <p><b>Minh:</b> Yes! I like swimming. I swim every Sunday.</p>
+          <p><b>Sara:</b> Nice! In a pool or in a lake?</p>
+          <p><b>Minh:</b> What does “lake” mean?</p>
+          <p><b>Sara:</b> It’s water with land all around it.</p>
+          <p><b>Minh:</b> Ah, I understand. In a lake, near my house. And you? Do you like swimming?</p>
+        </div>
+        <p>Minh got stuck three times and asked for help three times. The conversation did not stop, and now Minh knows two new words.</p>
+        <h2>7. Fix six common mistakes</h2>
+        <p>People will usually understand you if you make these mistakes, so do not stop talking because of them. Choose one to fix this week.</p>
+        <table>
+          <thead><tr><th>Mistake</th><th>Correct</th><th>Remember</th></tr></thead>
+          <tbody>
+            <tr><td>I from Egypt.</td><td>I’m from Egypt.</td><td>You need “am” here.</td></tr>
+            <tr><td>I’m nurse.</td><td>I’m a nurse.</td><td>Put “a” or “an” before a job.</td></tr>
+            <tr><td>I have 25 years.</td><td>I’m 25.</td><td>For age, use “am”, not “have”.</td></tr>
+            <tr><td>I no like coffee.</td><td>I don’t like coffee.</td><td>With “I”, put “don’t” before the verb.</td></tr>
+            <tr><td>My brother work in a bank.</td><td>My brother works in a bank.</td><td>After “he”, “she” or one person’s name, add “s” to the verb.</td></tr>
+            <tr><td>Yesterday I go to the market.</td><td>Yesterday I went to the market.</td><td>“Go” becomes “went” for the past.</td></tr>
+          </tbody>
+        </table>
         <h2>Your first 7 days</h2>
+        <p>You need about 10 minutes a day. Always speak aloud. Reading silently does not train your mouth.</p>
+        <table>
+          <thead><tr><th>Day</th><th>What to do</th><th>You are done when</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Make the five sentences in part 1 true for you.</td><td>You have said each one three times.</td></tr>
+            <tr><td>2</td><td>Say the five sentences again.</td><td>You can say them without looking.</td></tr>
+            <tr><td>3</td><td>Learn the sentences for help in part 4.</td><td>You can say three without looking.</td></tr>
+            <tr><td>4</td><td>Answer the seven questions in part 2. Read part 3.</td><td>You have said a longer answer to each one.</td></tr>
+            <tr><td>5</td><td>Read the two conversations in part 6.</td><td>You have answered Lucía as yourself.</td></tr>
+            <tr><td>6</td><td>Say what you do every day, what you did yesterday and what you are going to do tomorrow (part 5). Record it.</td><td>You have listened once and fixed one mistake from part 7.</td></tr>
+            <tr><td>7</td><td>Talk to one person in English.</td><td>You have said hello, asked one question and said goodbye.</td></tr>
+          </tbody>
+        </table>
+        <h2>Day 7: what to say to a real person</h2>
         <ol>
-          <li>Say five sentences about yourself.</li>
-          <li>Say them again without looking.</li>
-          <li>Learn the five sentences for help.</li>
-          <li>Say what you do every day.</li>
-          <li>Say what you did yesterday.</li>
-          <li>Record yourself for 30 seconds.</li>
-          <li>Say hello to one person in English.</li>
+          <li><b>Say hello:</b> “Hi, I’m Amina. I’m a beginner. Can you speak slowly, please?”</li>
+          <li><b>Ask one question:</b> “Where are you from?”</li>
+          <li><b>Answer when they say “And you?”</b> You practiced this on day 4.</li>
+          <li><b>Say goodbye:</b> “I have to go now. It was nice talking to you. Bye!”</li>
         </ol>
-        <h2>Talk to people at your level</h2>
-        <p>In DunyaTalk, <Rooms>rooms show their level</Rooms>. Look for “Beginner”, or create a beginner room yourself. You enter muted, so you can listen first.</p>
+        <p>This can take one minute, and it is a real conversation. Next week, do it again with another person and a new question. There are 33 beginner questions in our <To slug="english-conversation-topics">list of conversation topics</To>.</p>
+        <h2>Find people at your level</h2>
+        <p>On DunyaTalk, <Rooms>every room shows its level</Rooms>. Type “beginner” in the search box on the rooms page, and check that the language is English. “Any level” rooms are fine too. If nothing suitable is open, create a room and choose “Beginner” as the level. You enter muted, so you can listen first, and you can write in the room chat before you speak.</p>
       </>
     ),
   },
